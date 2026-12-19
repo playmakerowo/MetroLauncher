@@ -1,0 +1,3 @@
+# App-owned baseline profile for Launcher Metro startup and tile/grid hot paths.
+# AGP expands these wildcards during release ART profile compilation.
+HSPLcom/example/launchermetro/**;->**(**)**

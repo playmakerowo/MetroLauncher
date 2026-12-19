@@ -1,0 +1,51 @@
+# --- Agentes de IA: notas internas, con datos de dispositivos y rutas locales ---
+/AGENTS.md
+/CLAUDE.md
+/.opencode/
+/.claude/
+/.agents/
+/skills-lock.json
+
+# --- Claves y contraseñas: nunca se publican ---
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+contrasena*.txt
+keystore.properties
+key.properties
+signing.properties
+secrets.properties
+google-services.json
+.env
+.env.*
+
+# --- Binarios generados ---
+/releases/
+/dist/
+*.apk
+*.aab
+*.apks
+
+# --- Audios originales de Pixabay: su licencia no permite redistribuirlos sueltos.
+#     La app usa las versiones procesadas de app/src/main/res/raw/. ---
+/assets/*.mp3
+
+# --- Configuración local ---
+local.properties
+/.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# --- Gradle, Kotlin y Android ---
+.gradle/
+.kotlin/
+build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+*.log

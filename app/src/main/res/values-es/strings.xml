@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Built-in blocks (titles and add/remove lists). -->
+    <string name="block_clock_weather">Reloj y clima</string>
+    <string name="block_weekly_weather">Clima semanal</string>
+    <string name="block_system">Sistema</string>
+    <string name="block_wallpapers">Fondos</string>
+    <string name="block_network">Red</string>
+    <string name="block_simple_clock">Reloj simple</string>
+    <string name="block_calendar">Calendario</string>
+    <string name="block_recent_apps">Apps recientes</string>
+    <string name="more_apps">Más apps</string>
+    <string name="simple_clock_label">Reloj</string>
+    <string name="recent_apps_title">Recientes</string>
+    <string name="recent_apps_empty">Sin apps recientes</string>
+
+    <!-- Block sizes: cells, with a count. -->
+    <plurals name="clock_size_cells">
+        <item quantity="one">Reloj y clima: %1$d cuadro</item>
+        <item quantity="many">Reloj y clima: %1$d cuadros</item>
+        <item quantity="other">Reloj y clima: %1$d cuadros</item>
+    </plurals>
+    <plurals name="weekly_size_cells">
+        <item quantity="one">Clima semanal: %1$d cuadro</item>
+        <item quantity="many">Clima semanal: %1$d cuadros</item>
+        <item quantity="other">Clima semanal: %1$d cuadros</item>
+    </plurals>
+    <string name="app_size_row">%1$s: %2$s</string>
+    <string name="size_long">larga</string>
+    <string name="size_short">corta</string>
+
+    <!-- Weather city and forecast. -->
+    <string name="city_choose">Elegir ciudad</string>
+    <string name="city_title">Ciudad del clima</string>
+    <string name="city_use_location">Usar mi ubicación</string>
+    <string name="city_locating">Buscando ubicación…</string>
+    <string name="city_searching">Buscando…</string>
+    <string name="city_network_error">Sin conexión. Revisa la red e inténtalo de nuevo.</string>
+    <string name="city_no_location_permission">Sin permiso de ubicación. Puedes buscar la ciudad a mano.</string>
+    <string name="city_location_off">La ubicación está desactivada en el sistema. Puedes buscar la ciudad a mano.</string>
+    <string name="city_location_failed">No se pudo obtener la ubicación. Puedes buscar la ciudad a mano.</string>
+    <string name="city_data_credit">Datos: Open-Meteo</string>
+    <string name="device_city_fallback">Mi ubicación</string>
+
+    <!-- Weather conditions. -->
+    <string name="weather_clear">Despejado</string>
+    <string name="weather_partly_cloudy">Parcial</string>
+    <string name="weather_cloudy">Nublado</string>
+    <string name="weather_fog">Niebla</string>
+    <string name="weather_rain">Lluvia</string>
+    <string name="weather_snow">Nieve</string>
+    <string name="weather_storm">Tormenta</string>
+
+    <!-- Network block. -->
+    <string name="network_with_internet">Con internet</string>
+    <string name="network_without_internet">Sin internet</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_ethernet">Cable</string>
+    <string name="network_mobile">Datos móviles</string>
+    <string name="network_other">Otra</string>
+    <string name="network_none">Sin conexión</string>
+
+    <!-- System block. -->
+    <string name="system_memory">Memoria</string>
+    <string name="system_storage">Almacenamiento</string>
+    <string name="system_storage_short">Disco</string>
+
+    <!-- Suggested wallpapers. -->
+    <string name="wallpaper_waves">Olas</string>
+    <string name="wallpaper_mountains">Montañas</string>
+    <string name="wallpaper_dunes">Dunas</string>
+    <string name="wallpaper_night">Noche</string>
+    <string name="wallpaper_forest">Bosque</string>
+    <string name="wallpaper_aurora">Aurora</string>
+    <string name="wallpaper_facets">Facetas</string>
+    <string name="wallpaper_pick_gallery">Elegir de la galería</string>
+    <string name="wallpaper_remove_image">Quitar imagen</string>
+    <string name="wallpaper_suggested">Sugeridos</string>
+
+    <!-- Default sections and folders (names only; the user can rename them). -->
+    <string name="section_home">Inicio</string>
+    <string name="section_video">Video</string>
+    <string name="section_games">Juegos</string>
+    <string name="section_social">Redes sociales</string>
+    <string name="section_other">Otras</string>
+    <string name="folder_default_music">Música</string>
+    <string name="folder_default_google">Google</string>
+    <string name="folder_default_tools">Herramientas</string>
+
+    <!-- Tile dropdown. -->
+    <string name="action_open">Abrir</string>
+    <string name="action_change_city">Cambiar ciudad</string>
+    <string name="tile_move">Mover</string>
+    <string name="tile_grow">Aumentar tamaño</string>
+    <string name="tile_shrink">Reducir tamaño</string>
+    <string name="tile_section_row">Sección: %1$s</string>
+    <string name="tile_folder">Carpeta…</string>
+    <string name="tile_remove_from_home">Quitar del inicio</string>
+    <string name="tile_uninstall">Desinstalar</string>
+
+    <!-- Folders. -->
+    <string name="folder_title">Carpeta</string>
+    <string name="folder_new">Nueva carpeta…</string>
+    <string name="folder_new_title">Nueva carpeta</string>
+    <string name="folder_delete">Eliminar carpeta</string>
+    <string name="folder_remove_app">Quitar de la carpeta</string>
+
+    <!-- Sections. -->
+    <string name="section_title">Sección</string>
+    <string name="section_new">Nueva sección…</string>
+    <string name="section_new_title">Nueva sección</string>
+    <string name="section_rename_title">Renombrar sección</string>
+    <string name="section_rename">Renombrar</string>
+    <string name="section_move_before">Mover antes</string>
+    <string name="section_move_after">Mover después</string>
+    <string name="name_error_empty">El nombre no puede estar vacío</string>
+    <string name="name_error_save">No se pudo guardar</string>
+
+    <!-- Shared actions. -->
+    <string name="action_back">Volver</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_rename">Cambiar nombre</string>
+    <string name="close_glyph">X</string>
+
+    <!-- Confirmation dialogs. %1$s is the folder or section name; %2$s the fallback section. -->
+    <string name="dialog_delete_folder_title">¿Eliminar carpeta?</string>
+    <string name="dialog_delete_folder_message">\"%1$s\". Sus apps no se desinstalan: vuelven al inicio.</string>
+    <string name="dialog_delete_section_title">¿Eliminar sección?</string>
+    <string name="dialog_delete_section_message">\"%1$s\". Sus apps pasan a %2$s.</string>
+
+    <!-- Toasts. -->
+    <string name="toast_bad_image">No se pudo usar esa imagen</string>
+    <string name="toast_no_storage_settings">No hay ajustes de almacenamiento en este dispositivo</string>
+    <string name="toast_network_settings_failed">No se pudieron abrir los ajustes de red</string>
+    <string name="toast_settings_failed">No se pudieron abrir los ajustes</string>
+    <string name="toast_no_picker">No hay selector de imágenes en este dispositivo</string>
+
+    <!-- Settings dropdown. -->
+    <string name="settings_columns">Columnas</string>
+    <string name="settings_wallpaper">Fondo</string>
+    <string name="settings_animations">Animaciones</string>
+    <string name="settings_navigation_sound">Sonido al navegar</string>
+    <string name="settings_sounds">Sonidos</string>
+    <string name="sounds_volume">Volumen: %1$d%%</string>
+    <string name="sounds_option">Sonido %1$d</string>
+    <string name="settings_reorder">Reordenar</string>
+    <string name="move_mode_confirm">Confirmar</string>
+    <string name="slot_add">Agregar</string>
+    <string name="slot_nothing_to_add">Ya tienes todo en el inicio</string>
+    <string name="slot_section_apps">Apps</string>
+    <string name="move_mode_title">Mover apps</string>
+    <string name="settings_app_list">Lista de apps</string>
+    <string name="settings_app_sizes">Tamaño de apps</string>
+    <string name="settings_sections">Secciones</string>
+    <string name="settings_blocks">Widgets</string>
+    <string name="settings_blocks_on_home">En el inicio</string>
+    <string name="settings_blocks_add">Agregar</string>
+    <string name="anim_far_tiles">Apps lejanas</string>
+    <string name="anim_move_apps">Mover apps</string>
+    <string name="anim_menus">Menús</string>
+    <string name="anim_entrance">Al iniciar</string>
+    <string name="switch_on">%1$s: sí</string>
+    <string name="switch_off">%1$s: no</string>
+    <string name="accessories_header">Accesorios</string>
+    <string name="all_apps_title">Todas las apps</string>
+
+    <!-- Search and content descriptions. -->
+    <string name="search_hint">Buscar por nombre</string>
+    <string name="search_no_results">Sin resultados</string>
+    <string name="cd_settings">Ajustes de la TV</string>
+    <string name="cd_setup">Configuración inicial</string>
+    <string name="setup_title">Iniciar con la TV</string>
+    <string name="setup_body">Pon Metro Launcher TV como inicio predeterminado para que el botón Inicio la abra.</string>
+    <string name="setup_status_ok">Configurado</string>
+    <string name="setup_status_missing">Sin configurar</string>
+    <string name="setup_action_default_home">Elegir como inicio predeterminado</string>
+    <string name="setup_action_home_settings">Abrir ajustes de inicio</string>
+    <string name="setup_step_choose">1. Elegir como inicio predeterminado</string>
+    <string name="setup_step_button">2. El botón Inicio abre este launcher</string>
+    <string name="setup_competing">%1$s todavía se abre con el botón Inicio. Pulsa OK y elige Inhabilitar.</string>
+    <string name="setup_competing_adb">¿No aparece Inhabilitar? Desde un computador: %1$s</string>
+    <string name="setup_all_done">Todo listo</string>
+    <string name="home_service_label">Metro Launcher TV: botón Inicio</string>
+    <string name="home_service_description">Detecta el botón Inicio, y cuándo se abre la pantalla de inicio de Google, para mostrar Metro Launcher TV en su lugar. También puede abrir el panel rápido de Google. No lee la pantalla ni guarda o comparte datos.</string>
+    <string name="setup_home_key_title">Botón Inicio</string>
+    <string name="setup_home_key_text">Otra pantalla de inicio tiene prioridad en esta TV. Activa el servicio para que Inicio abra este launcher.</string>
+    <string name="home_key_consent_title">¿Usar el servicio de accesibilidad?</string>
+    <string name="home_key_consent_text">Metro Launcher TV usa la API AccessibilityService de Android para detectar cuándo pulsas el botón Inicio y cuándo se abre la pantalla de inicio de Google.\n\nSolo se usa para abrir este launcher y el panel rápido de Google, que se abre al mantener pulsado Inicio, desde el icono Ajustes de la TV o desde \"Ajustes del dispositivo\" en el menú. Las demás teclas pasan sin cambios y se ignoran.\n\nNo se recopila, guarda ni comparte nada. Es opcional y puedes desactivarlo cuando quieras en los ajustes de accesibilidad.</string>
+    <string name="home_key_consent_accept">Aceptar y abrir ajustes</string>
+    <string name="home_key_consent_decline">Ahora no</string>
+    <string name="cd_setup_pending">Configuración inicial, faltan pasos</string>
+    <string name="cd_vpn">VPN conectado</string>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_body">Abre la app o sus ajustes:</string>
+    <string name="vpn_switch">VPN</string>
+    <string name="vpn_state_on">Conectado</string>
+    <string name="vpn_state_off">Desconectado</string>
+    <string name="vpn_state_working">Un momento…</string>
+    <string name="vpn_consent_hint">La primera vez, Android pide permiso. Acéptalo para desconectar.</string>
+    <string name="cd_vpn_off">VPN desconectado</string>
+    <string name="toast_vpn_still_on">No se pudo desconectar el VPN. Hazlo desde su app.</string>
+    <string name="toast_vpn_reconnect_failed">No se pudo reconectar el VPN</string>
+    <string name="settings_top_bar">Barra superior</string>
+    <string name="bar_icon_user">Ajustes de la TV</string>
+    <string name="bar_icon_setup">Configuración inicial</string>
+    <string name="bar_icon_vpn">VPN</string>
+    <string name="bar_icon_search">Buscador</string>
+    <string name="vpn_settings">Ajustes de VPN</string>
+    <string name="toast_vpn_failed">No se pudo abrir la app de VPN</string>
+    <string name="system_swap">Swap</string>
+    <string name="cd_search">Buscar apps</string>
+
+    <!-- Language menu. "Automático" follows the system language. -->
+    <string name="settings_language">Idioma</string>
+    <string name="menu_device_settings">Ajustes del dispositivo</string>
+    <string name="language_auto">Automático</string>
+    <string name="language_system_settings">Idioma del sistema</string>
+    <string name="toast_language_settings_failed">No se pudieron abrir los ajustes de idioma</string>
+</resources>

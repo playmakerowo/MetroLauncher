@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App name: never translated. -->
+    <string name="app_name" translatable="false">Metro Launcher TV</string>
+
+    <!-- Built-in blocks (titles and add/remove lists). -->
+    <string name="block_clock_weather">Clock and weather</string>
+    <string name="block_weekly_weather">Weekly weather</string>
+    <string name="block_system">System</string>
+    <string name="block_wallpapers">Wallpapers</string>
+    <string name="block_network">Network</string>
+    <string name="block_simple_clock">Simple clock</string>
+    <string name="block_calendar">Calendar</string>
+    <string name="block_recent_apps">Recent apps</string>
+    <string name="more_apps">More apps</string>
+    <string name="simple_clock_label">Clock</string>
+    <string name="recent_apps_title">Recent</string>
+    <string name="recent_apps_empty">No recent apps</string>
+
+    <!-- Block sizes: cells, with a count. -->
+    <plurals name="clock_size_cells">
+        <item quantity="one">Clock and weather: %1$d cell</item>
+        <item quantity="other">Clock and weather: %1$d cells</item>
+    </plurals>
+    <plurals name="weekly_size_cells">
+        <item quantity="one">Weekly weather: %1$d cell</item>
+        <item quantity="other">Weekly weather: %1$d cells</item>
+    </plurals>
+    <string name="app_size_row">%1$s: %2$s</string>
+    <string name="size_long">long</string>
+    <string name="size_short">short</string>
+
+    <!-- Weather city and forecast. -->
+    <string name="city_choose">Choose city</string>
+    <string name="city_title">Weather city</string>
+    <string name="city_use_location">Use my location</string>
+    <string name="city_locating">Locating…</string>
+    <string name="city_searching">Searching…</string>
+    <string name="city_network_error">No connection. Check the network and try again.</string>
+    <string name="city_no_location_permission">No location permission. You can search for the city by hand.</string>
+    <string name="city_location_off">Location is turned off in the system. You can search for the city by hand.</string>
+    <string name="city_location_failed">Could not get the location. You can search for the city by hand.</string>
+    <string name="city_data_credit">Data: Open-Meteo</string>
+    <string name="device_city_fallback">My location</string>
+
+    <!-- Weather conditions. -->
+    <string name="weather_clear">Clear</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_storm">Storm</string>
+
+    <!-- Network block. -->
+    <string name="network_with_internet">Online</string>
+    <string name="network_without_internet">No internet</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_ethernet">Ethernet</string>
+    <string name="network_mobile">Mobile data</string>
+    <string name="network_other">Other</string>
+    <string name="network_none">No connection</string>
+
+    <!-- System block. -->
+    <string name="system_memory">Memory</string>
+    <string name="system_storage">Storage</string>
+    <string name="system_storage_short">Disk</string>
+
+    <!-- Suggested wallpapers. -->
+    <string name="wallpaper_waves">Waves</string>
+    <string name="wallpaper_mountains">Mountains</string>
+    <string name="wallpaper_dunes">Dunes</string>
+    <string name="wallpaper_night">Night</string>
+    <string name="wallpaper_forest">Forest</string>
+    <string name="wallpaper_aurora">Aurora</string>
+    <string name="wallpaper_facets">Facets</string>
+    <string name="wallpaper_pick_gallery">Choose from gallery</string>
+    <string name="wallpaper_remove_image">Remove image</string>
+    <string name="wallpaper_suggested">Suggested</string>
+
+    <!-- Default sections and folders (names only; the user can rename them). -->
+    <string name="section_home">Home</string>
+    <string name="section_video">Video</string>
+    <string name="section_games">Games</string>
+    <string name="section_social">Social</string>
+    <string name="section_other">Other</string>
+    <string name="folder_default_music">Music</string>
+    <string name="folder_default_google">Google</string>
+    <string name="folder_default_tools">Tools</string>
+
+    <!-- Tile dropdown. -->
+    <string name="action_open">Open</string>
+    <string name="action_change_city">Change city</string>
+    <string name="tile_move">Move</string>
+    <string name="tile_grow">Make larger</string>
+    <string name="tile_shrink">Make smaller</string>
+    <string name="tile_section_row">Section: %1$s</string>
+    <string name="tile_folder">Folder…</string>
+    <string name="tile_remove_from_home">Remove from home</string>
+    <string name="tile_uninstall">Uninstall</string>
+
+    <!-- Folders. -->
+    <string name="folder_title">Folder</string>
+    <string name="folder_new">New folder…</string>
+    <string name="folder_new_title">New folder</string>
+    <string name="folder_delete">Delete folder</string>
+    <string name="folder_remove_app">Remove from folder</string>
+
+    <!-- Sections. -->
+    <string name="section_title">Section</string>
+    <string name="section_new">New section…</string>
+    <string name="section_new_title">New section</string>
+    <string name="section_rename_title">Rename section</string>
+    <string name="section_rename">Rename</string>
+    <string name="section_move_before">Move up</string>
+    <string name="section_move_after">Move down</string>
+    <string name="name_error_empty">The name cannot be empty</string>
+    <string name="name_error_save">Could not save</string>
+
+    <!-- Shared actions. -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_rename">Rename</string>
+    <string name="close_glyph">X</string>
+
+    <!-- Confirmation dialogs. %1$s is the folder or section name; %2$s the fallback section. -->
+    <string name="dialog_delete_folder_title">Delete folder?</string>
+    <string name="dialog_delete_folder_message">\"%1$s\". Its apps are not uninstalled: they go back to home.</string>
+    <string name="dialog_delete_section_title">Delete section?</string>
+    <string name="dialog_delete_section_message">\"%1$s\". Its apps move to %2$s.</string>
+
+    <!-- Toasts. -->
+    <string name="toast_bad_image">Could not use that image</string>
+    <string name="toast_no_storage_settings">There are no storage settings on this device</string>
+    <string name="toast_network_settings_failed">Could not open network settings</string>
+    <string name="toast_settings_failed">Could not open settings</string>
+    <string name="toast_no_picker">There is no image picker on this device</string>
+
+    <!-- Settings dropdown. -->
+    <string name="settings_columns">Columns</string>
+    <string name="settings_wallpaper">Wallpaper</string>
+    <string name="settings_animations">Animations</string>
+    <string name="settings_navigation_sound">Navigation sound</string>
+    <string name="settings_sounds">Sounds</string>
+    <string name="sounds_volume">Volume: %1$d%%</string>
+    <string name="sounds_option">Sound %1$d</string>
+    <string name="settings_reorder">Reorder</string>
+    <string name="move_mode_confirm">Confirm</string>
+    <string name="slot_add">Add</string>
+    <string name="slot_nothing_to_add">Everything is already on home</string>
+    <string name="slot_section_apps">Apps</string>
+    <string name="move_mode_title">Move apps</string>
+    <string name="settings_app_list">App list</string>
+    <string name="settings_app_sizes">App sizes</string>
+    <string name="settings_sections">Sections</string>
+    <string name="settings_blocks">Widgets</string>
+    <string name="settings_blocks_on_home">On home</string>
+    <string name="settings_blocks_add">Add</string>
+    <string name="anim_far_tiles">Distant apps</string>
+    <string name="anim_move_apps">Move apps</string>
+    <string name="anim_menus">Menus</string>
+    <string name="anim_entrance">On startup</string>
+    <string name="switch_on">%1$s: on</string>
+    <string name="switch_off">%1$s: off</string>
+    <string name="accessories_header">Accessories</string>
+    <string name="all_apps_title">All apps</string>
+
+    <!-- Search and content descriptions. -->
+    <string name="search_hint">Search by name</string>
+    <string name="search_no_results">No results</string>
+    <string name="cd_settings">TV settings</string>
+    <string name="cd_setup">Setup</string>
+    <string name="setup_title">Start with your TV</string>
+    <string name="setup_body">Set Metro Launcher TV as your default home so the Home button opens it.</string>
+    <string name="setup_status_ok">Configured</string>
+    <string name="setup_status_missing">Not configured</string>
+    <string name="setup_action_default_home">Choose as default home</string>
+    <string name="setup_action_home_settings">Open home settings</string>
+    <string name="setup_step_choose">1. Choose as default home</string>
+    <string name="setup_step_button">2. Home button opens this launcher</string>
+    <string name="setup_competing">%1$s still opens with the Home button. Press OK and choose Disable.</string>
+    <string name="setup_competing_adb">No Disable button? From a computer: %1$s</string>
+    <string name="setup_all_done">All set</string>
+    <string name="home_service_label">Metro Launcher TV: Home button</string>
+    <string name="home_service_description">Detects the Home button, and when the Google home screen opens, to show Metro Launcher TV instead. It can also open Google\'s quick panel. It does not read the screen, or store or share any data.</string>
+    <string name="setup_home_key_title">Home button</string>
+    <string name="setup_home_key_text">Another home screen has priority on this TV. Turn on the service so Home opens this launcher.</string>
+    <string name="home_key_consent_title">Use the accessibility service?</string>
+    <string name="home_key_consent_text">Metro Launcher TV uses Android\'s AccessibilityService API to detect presses of the Home button and the opening of Google\'s home screen.\n\nIt is used only to open this launcher and Google\'s quick panel, which opens with a long press of Home, from the TV settings icon or from \"Device settings\" in the menu. Other keys pass through and are ignored.\n\nNothing is collected, stored or shared. It is optional, and you can turn it off at any time in the accessibility settings.</string>
+    <string name="home_key_consent_accept">Agree and open settings</string>
+    <string name="home_key_consent_decline">Not now</string>
+    <string name="cd_setup_pending">Setup, steps pending</string>
+    <string name="cd_vpn">VPN connected</string>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_body">Open the app or its settings:</string>
+    <string name="vpn_switch">VPN</string>
+    <string name="vpn_state_on">Connected</string>
+    <string name="vpn_state_off">Disconnected</string>
+    <string name="vpn_state_working">One moment…</string>
+    <string name="vpn_consent_hint">The first time, Android asks for permission. Accept it to disconnect.</string>
+    <string name="cd_vpn_off">VPN disconnected</string>
+    <string name="toast_vpn_still_on">The VPN could not be disconnected. Do it from its app.</string>
+    <string name="toast_vpn_reconnect_failed">Could not reconnect the VPN</string>
+    <string name="settings_top_bar">Top bar</string>
+    <string name="bar_icon_user">TV settings</string>
+    <string name="bar_icon_setup">Initial setup</string>
+    <string name="bar_icon_vpn">VPN</string>
+    <string name="bar_icon_search">App search</string>
+    <string name="vpn_settings">VPN settings</string>
+    <string name="toast_vpn_failed">Could not open the VPN app</string>
+    <string name="system_swap">Swap</string>
+    <string name="cd_search">Search apps</string>
+
+    <!-- Language menu. "Automatic" follows the system language. -->
+    <string name="settings_language">Language</string>
+    <string name="menu_device_settings">Device settings</string>
+    <string name="language_auto">Automatic</string>
+    <string name="language_system_settings">System language settings</string>
+    <string name="toast_language_settings_failed">Could not open language settings</string>
+</resources>

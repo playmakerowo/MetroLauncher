@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+  <rect width="320" height="180" fill="#12356B"/>
+  <rect x="28.00" y="45.00" width="90.00" height="42.07" fill="#3FA9F5"/>
+  <rect x="28.00" y="92.93" width="42.07" height="42.07" fill="#2E8B3E"/>
+  <rect x="75.93" y="92.93" width="42.07" height="42.07" fill="#F2C811"/>
+  <polygon points="64.17,54.25 84.78,66.03 64.17,77.81" fill="#FFFFFF"/>
+  <text x="138" y="82.50" font-family="Ubuntu Sans, Segoe UI, sans-serif" font-weight="300" font-size="30" fill="#FFFFFF">Metro</text>
+  <text x="138" y="118.50" font-family="Ubuntu Sans, Segoe UI, sans-serif" font-weight="300" font-size="30" fill="#FFFFFF">Launcher TV</text>
+</svg>
