@@ -109,7 +109,7 @@ La app no tiene cuentas, anuncios ni analítica.
 | Solicitar desinstalación | Abrir la confirmación del sistema al desinstalar una app |
 | Servicio de accesibilidad (opcional, solo en Android TV) | Detectar el botón Inicio para volver a este launcher y abrir el panel rápido de Google TV. No lee el contenido de la pantalla |
 
-Más detalles en [Uso del servicio de accesibilidad](ACCESIBILIDAD.md).
+Más detalles en la [política de privacidad](PRIVACIDAD.md) y en [Uso del servicio de accesibilidad](ACCESIBILIDAD.md).
 
 Para el tiempo se envían a Open-Meteo la ciudad que buscas y las coordenadas del lugar elegido.
 
