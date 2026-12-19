@@ -4,7 +4,7 @@
 
 Última actualización: 19 de diciembre de 2026
 
-Esta política se aplica a la app Metro Launcher TV (`com.metroLauncher`), desarrollada por playmakerowo.
+Esta política se aplica a la app Metro Launcher TV (`com.metroLauncher`), desarrollada por Mooonshine.
 
 ## En resumen
 
@@ -65,7 +65,7 @@ Puedes escribir en [GitHub Issues](https://github.com/playmakerowo/MetroLauncher
 
 Last updated: December 19, 2026
 
-This policy applies to the app Metro Launcher TV (`com.metroLauncher`), developed by playmakerowo.
+This policy applies to the app Metro Launcher TV (`com.metroLauncher`), developed by Mooonshine.
 
 ## Summary
 
