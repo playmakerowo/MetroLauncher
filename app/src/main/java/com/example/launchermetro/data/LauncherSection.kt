@@ -32,7 +32,25 @@ data class LauncherSection(
     val name: String,
     val items: List<LauncherItem>,
     val pins: Map<String, TilePin> = emptyMap(),
+    /**
+     * Item keys in the order chosen in portrait. Empty = never reordered there. May include keys
+     * not in [items] (hidden ones keep their place); keys of [items] missing here go last.
+     */
+    val portraitOrder: List<String> = emptyList(),
+    /** Exact portrait cells chosen by the user. Null = never placed in portrait. */
+    val portraitLayout: PortraitLayout? = null,
 )
+
+/** Cell of a tile in a portrait layout, counted from the section's top-left cell, from 0. */
+@Immutable
+data class PortraitPin(val column: Int, val row: Int)
+
+/**
+ * Portrait places by [LauncherItem.key]. [columns] is the column count the pins were made for;
+ * with another count the UI repacks, and the saved pins stay for when the count comes back.
+ */
+@Immutable
+data class PortraitLayout(val columns: Int, val pins: Map<String, PortraitPin>)
 
 /**
  * True while the user has not renamed this section: [LauncherSection.name] is blank and the UI
@@ -54,8 +72,93 @@ internal data class SectionState(
     val sections: List<SectionInfo>,
     val assignments: Map<String, String>,
     val pins: Map<String, TilePin> = emptyMap(),
+    /** Portrait order by section id (see [LauncherSection.portraitOrder]). */
+    val portraitOrders: Map<String, List<String>> = emptyMap(),
+    /** Portrait layout by section id (see [LauncherSection.portraitLayout]). */
+    val portraitLayouts: Map<String, PortraitLayout> = emptyMap(),
 ) {
     private val ids = sections.mapTo(HashSet()) { it.id }
+
+    /**
+     * Same state with every portrait layout cleaned: only existing sections, only keys of that
+     * section (hidden ones keep their pin), columns in [MIN_PORTRAIT_COLUMNS]..[MAX_PORTRAIT_COLUMNS],
+     * column inside the columns, row in 0..[MAX_PORTRAIT_ROW], at most [MAX_PORTRAIT_ORDER] pins;
+     * "Más apps" as in [withCleanPortrait]. A layout with no pins is removed. Returns this when
+     * nothing changes.
+     */
+    private fun withCleanLayouts(): SectionState {
+        if (portraitLayouts.isEmpty()) return this
+        val placed = placedMoreAppsSection()
+        var floatingTaken = false
+        val clean = LinkedHashMap<String, PortraitLayout>()
+        for (info in sections) {
+            val id = info.id
+            val layout = portraitLayouts[id] ?: continue
+            if (layout.columns !in MIN_PORTRAIT_COLUMNS..MAX_PORTRAIT_COLUMNS) continue
+            val pins = LinkedHashMap<String, PortraitPin>()
+            for ((key, pin) in layout.pins) {
+                if (pins.size >= MAX_PORTRAIT_ORDER) break
+                if (pin.column !in 0 until layout.columns || pin.row !in 0..MAX_PORTRAIT_ROW) continue
+                val belongs = when {
+                    key != MORE_APPS_KEY -> sectionOf(key) == id
+                    placed != null -> placed == id
+                    floatingTaken -> false
+                    else -> true.also { floatingTaken = true }
+                }
+                if (belongs) pins[key] = pin
+            }
+            if (pins.isNotEmpty()) clean[id] = if (pins == layout.pins) layout else PortraitLayout(layout.columns, pins)
+        }
+        return if (clean == portraitLayouts) this else copy(portraitLayouts = clean)
+    }
+
+    /** Moves the portrait pin of [from] to [to] in the same section (a folder takes an app's place). */
+    fun withPortraitPinMoved(from: String, to: String): SectionState {
+        val changed = portraitLayouts.mapValues { (_, layout) ->
+            val pin = layout.pins[from] ?: return@mapValues layout
+            layout.copy(pins = layout.pins - from + (to to pin))
+        }
+        return if (changed == portraitLayouts) this else copy(portraitLayouts = changed)
+    }
+
+    /** Drops the portrait pins of [keys]. */
+    fun withoutPortraitPins(keys: Set<String>): SectionState {
+        val changed = portraitLayouts.mapValues { (_, layout) ->
+            if (layout.pins.keys.none { it in keys }) layout else layout.copy(pins = layout.pins - keys)
+        }
+        return if (changed == portraitLayouts) this else copy(portraitLayouts = changed)
+    }
+
+    /**
+     * Same state with every portrait order cleaned: no list for a missing section, no duplicates,
+     * only keys that belong to that section now, at most [MAX_PORTRAIT_ORDER] each. Returns this
+     * when nothing changes.
+     */
+    fun withCleanPortrait(): SectionState = withCleanOrders().withCleanLayouts()
+
+    private fun withCleanOrders(): SectionState {
+        if (portraitOrders.isEmpty()) return this
+        val clean = HashMap<String, List<String>>()
+        // "Más apps" belongs to the section it is pinned in; while floating it may be in one list only.
+        val placed = placedMoreAppsSection()
+        var floatingTaken = false
+        for (info in sections) {
+            val id = info.id
+            // A section with a layout no longer uses the order saved by 1.1.0.
+            if (id in portraitLayouts) continue
+            val keys = portraitOrders[id] ?: continue
+            val kept = keys.asSequence().distinct().filter {
+                when {
+                    it != MORE_APPS_KEY -> sectionOf(it) == id
+                    placed != null -> placed == id
+                    floatingTaken -> false
+                    else -> true.also { floatingTaken = true }
+                }
+            }.take(MAX_PORTRAIT_ORDER).toList()
+            if (kept.isNotEmpty()) clean[id] = if (kept == keys) keys else kept
+        }
+        return if (clean == portraitOrders) this else copy(portraitOrders = clean)
+    }
 
     fun has(sectionId: String): Boolean = sectionId in ids
 
@@ -104,6 +207,13 @@ internal fun buildLauncherSections(
         itemsBySection.getValue(moreAppsSection.id) += MoreAppsEntry
     }
     return state.sections.map {
-        LauncherSection(it.id, it.name, itemsBySection.getValue(it.id), pinsBySection[it.id] ?: emptyMap())
+        LauncherSection(
+            it.id,
+            it.name,
+            itemsBySection.getValue(it.id),
+            pinsBySection[it.id] ?: emptyMap(),
+            state.portraitOrders[it.id] ?: emptyList(),
+            state.portraitLayouts[it.id],
+        )
     }
 }

@@ -49,6 +49,45 @@ internal class MoveStart(
     }
 }
 
+/**
+ * Slot columns of section [sectionId] while the tile of this start is held (R95): the columns the others used at pick-up plus
+ * the tile's width (just its width for a section that had no other tile), and at least up to where the tile was picked up. Fixed
+ * from pick-up to drop, so the slots never grow as the preview reaches the end; the limits of every move use the same number.
+ */
+internal fun MoveStart.slotColumns(sectionId: String): Int {
+    val section = sections.firstOrNull { it.id == sectionId } ?: return 0
+    val held = sections.firstNotNullOfOrNull { s -> s.tiles.firstOrNull { it.item.key == key } } ?: return 0
+    val others = section.others(key).endColumn()
+    val own = if (section.tiles.any { it.item.key == key }) held.column + held.span else 0
+    return maxOf(if (others == 0) held.span else others + held.span, own)
+}
+
+/** True when section [sectionId] had no tile but the held one at pick-up (a floating "more apps" does not count). */
+internal fun MoveStart.isEmpty(sectionId: String): Boolean = sections.firstOrNull { it.id == sectionId }?.others(key)?.isEmpty() == true
+
+/**
+ * What the grid draws as slots while [key] is held: [columns] by section id (see [slotColumns]) and the sections that were
+ * [empty] at pick-up, which show only the cells the tile needs. Computed once, at pick-up, from the stored sections.
+ */
+internal class HeldSlots(val key: String, val columns: Map<String, Int>, val empty: Set<String>)
+
+/** The [HeldSlots] for picking up [key] from [sections], or null when it is not on the grid. */
+internal fun heldSlotsOf(
+    sections: List<LauncherSection>,
+    key: String,
+    cellsPerColumn: Int,
+    clockCells: Int,
+    weekCells: Int,
+): HeldSlots? {
+    val origin = startOf(sections, key, rowsFor(cellsPerColumn), clockCells, weekCells, moreAppsHome(sections))
+    if (origin.sections.none { s -> s.tiles.any { it.item.key == key } }) return null
+    return HeldSlots(
+        key = key,
+        columns = sections.associate { it.id to origin.slotColumns(it.id) },
+        empty = origin.sections.filter { it.others(key).isEmpty() }.mapTo(HashSet()) { it.id },
+    )
+}
+
 /** True for "more apps" while the user has not placed it: it has no cell to keep. */
 private fun LauncherSection.floats(item: LauncherItem): Boolean = item is MoreAppsEntry && item.key !in pins
 
@@ -96,12 +135,17 @@ internal fun moveStep(
     if (from < 0) return null
     val packed = pack(from)
     val tile = packed.tile(key) ?: return null
+    // The layout at pick-up decides how far the tile can go, fixed during the hold (see [HeldSlots]).
+    val origin = start?.takeIf { it.isFor(sections, key, rows, clockCells, weekCells) }
+        ?: startOf(sections, key, rows, clockCells, weekCells, home)
 
     var target = from
     var column = tile.column + dColumn
     var row = tile.row + dRow
-    if (row !in 0..rows - tile.rowSpan) return null
-    if (dColumn != 0 && column !in 0..packed.extent(key, tile.span) - tile.span) {
+    // A section that was empty at pick-up shows only the cells the tile needs: its top-left ones.
+    val lastRow = if (origin.isEmpty(sections[from].id)) 0 else rows - tile.rowSpan
+    if (row !in 0..lastRow) return null
+    if (dColumn != 0 && column !in 0..origin.slotColumns(sections[from].id) - tile.span) {
         // Move mode shows every section, so every section is a target.
         target = from + dColumn
         if (target !in sections.indices) return null
@@ -112,12 +156,10 @@ internal fun moveStep(
             row = 0
         } else {
             // The grid has the same rows in every section, so the tile's row also fits there.
-            column = if (dColumn > 0) 0 else (targetPacked.extent(key, tile.span) - tile.span).coerceAtLeast(0)
+            column = if (dColumn > 0) 0 else (origin.slotColumns(sections[target].id) - tile.span).coerceAtLeast(0)
         }
     }
 
-    val origin = start?.takeIf { it.isFor(sections, key, rows, clockCells, weekCells) }
-        ?: startOf(sections, key, rows, clockCells, weekCells, home)
     return origin.placedAt(tile.copy(column = column, row = row), target, from)
 }
 
@@ -176,10 +218,10 @@ internal fun moveTo(
     val from = origin.sections.indexOfFirst { section -> section.tiles.any { it.item.key == key } }
     if (from < 0) return null
     val tile = origin.sections[from].tiles.first { it.item.key == key }
-    // As [PackedSection.extent]: one more tile's width after the others, and the place it was picked up from.
-    val othersEnd = origin.sections[target].others(key).endColumn()
-    val lastColumn = maxOf(if (othersEnd == 0) tile.span else othersEnd, if (target == from) tile.column else 0)
-    val moved = tile.copy(column = column.coerceIn(0, lastColumn), row = row.coerceIn(0, rows - tile.rowSpan))
+    // As the slots shown (see [HeldSlots]): the first empty column of the layout at pick-up, and the place it was picked up from.
+    val lastColumn = (origin.slotColumns(sectionId) - tile.span).coerceAtLeast(0)
+    val lastRow = if (origin.isEmpty(sectionId)) 0 else rows - tile.rowSpan
+    val moved = tile.copy(column = column.coerceIn(0, lastColumn), row = row.coerceIn(0, lastRow))
     return origin.placedAt(moved, target, from)
 }
 

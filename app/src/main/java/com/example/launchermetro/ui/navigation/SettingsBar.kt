@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -101,6 +102,8 @@ fun SettingsBar(
     onVpnFocusChanged: (Boolean) -> Unit = {},
     onSearchFocusChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
+    /** Portrait: smaller side margins (up to 5 icons plus the magnifier fit 320 dp) and the display cutout is respected. */
+    portrait: Boolean = false,
 ) {
     val settingsDescription = stringResource(R.string.cd_settings)
     val searchDescription = stringResource(R.string.cd_search)
@@ -127,12 +130,23 @@ fun SettingsBar(
     }
     // Glyphs are centered in their frames, so the bar is wider than the grid by that inset on each side: the
     // gear and the magnifier themselves, not their frames, line up with the grid's edges.
-    val sidePadding = (GRID_PADDING_HORIZONTAL - SETTINGS_GLYPH_INSET).coerceAtLeast(SETTINGS_SIDE_PADDING_MIN)
+    val sidePadding = if (portrait) {
+        SETTINGS_SIDE_PADDING_PORTRAIT
+    } else {
+        (GRID_PADDING_HORIZONTAL - SETTINGS_GLYPH_INSET).coerceAtLeast(SETTINGS_SIDE_PADDING_MIN)
+    }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
+            .then(
+                if (portrait) {
+                    Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                } else {
+                    Modifier
+                },
+            )
             .padding(top = SETTINGS_BAR_TOP_MARGIN)
             .padding(horizontal = sidePadding),
     ) {
@@ -369,10 +383,10 @@ private fun RowScope.EditBar(
     interactive: Boolean,
 ) {
     var focused by remember { mutableStateOf(false) }
-    Box(modifier = Modifier.height(SETTINGS_TOUCH_SIZE), contentAlignment = Alignment.CenterStart) {
+    // The title takes the free width and ellipsizes, so a long translation never pushes the button off a narrow screen.
+    Box(modifier = Modifier.weight(1f).height(SETTINGS_TOUCH_SIZE), contentAlignment = Alignment.CenterStart) {
         OverlayText(stringResource(R.string.move_mode_title), modifier = Modifier.padding(start = SETTINGS_GLYPH_INSET))
     }
-    Spacer(Modifier.weight(1f))
     Box(
         modifier = Modifier
             .height(SETTINGS_TOUCH_SIZE)

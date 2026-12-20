@@ -112,6 +112,9 @@ internal const val FOLDER_MINI_ICON_FRACTION = 0.6f
 /** Open folder panel: cell edge. Each cell is an app tile of this size. */
 internal val FOLDER_APPS_CELL_SIZE: Dp = 96.dp
 
+/** Rows of an open folder that are visible before it scrolls, unless the caller allows more (phones). */
+internal const val FOLDER_APPS_DEFAULT_ROWS = 2
+
 /** Open folder panel: always 4 cells wide. */
 internal const val FOLDER_APPS_COLUMNS = 4
 
@@ -126,10 +129,9 @@ internal val FOLDER_APPS_CONTENT_PADDING: PaddingValues = PaddingValues(FOLDER_A
 internal val FOLDER_APPS_WIDTH: Dp =
     FOLDER_APPS_CELL_SIZE * FOLDER_APPS_COLUMNS + TILE_GUTTER * (FOLDER_APPS_COLUMNS - 1) + FOLDER_APPS_EDGE_PADDING * 2
 
-/** Open folder panel height for up to 4 apps (one row), and for 5 or more (two rows, then scroll). */
-internal val FOLDER_APPS_HEIGHT_ONE_ROW: Dp = FOLDER_APPS_CELL_SIZE + FOLDER_APPS_EDGE_PADDING * 2
-internal val FOLDER_APPS_HEIGHT_TWO_ROWS: Dp =
-    FOLDER_APPS_CELL_SIZE * 2 + TILE_GUTTER + FOLDER_APPS_EDGE_PADDING * 2
+/** Open folder panel height for [rows] rows of apps (at least one): cells, gutters between them and the edge padding. */
+internal fun folderAppsHeight(rows: Int): Dp =
+    FOLDER_APPS_CELL_SIZE * rows.coerceAtLeast(1) + TILE_GUTTER * (rows.coerceAtLeast(1) - 1) + FOLDER_APPS_EDGE_PADDING * 2
 
 /** Gap between cells of the open folder panel, both directions. Hoisted, not per recomposition. */
 internal val FOLDER_APPS_ARRANGEMENT: Arrangement.HorizontalOrVertical = Arrangement.spacedBy(TILE_GUTTER)
@@ -477,3 +479,14 @@ internal const val CALENDAR_TODAY_TEXT_ALPHA = 1f
 internal const val RECENT_GAP_FRACTION = 0.08f
 internal const val RECENT_EMPTY_TEXT_FRACTION = 0.16f
 internal const val RECENT_EMPTY_MAX_LINES = 2
+
+// Portrait grid for phones (user, 2026-12-20, R85). Same gutter, gap between sections and title band as landscape.
+
+/** Space left and right of the portrait grid. */
+internal val PORTRAIT_SIDE_MARGIN: Dp = 16.dp
+
+/** Widest the portrait grid gets, margins included: on wider phones it stays this wide, centered. */
+internal val PORTRAIT_MAX_WIDTH: Dp = 520.dp
+
+/** Space above the first section and below the last one, before the navigation bar inset. */
+internal val PORTRAIT_VERTICAL_PADDING: Dp = 12.dp

@@ -716,6 +716,43 @@ class AppRepository(context: Context) {
         }
     }
 
+    /**
+     * Portrait drop: [layouts] (section id to its full portrait layout) replace the layouts of the
+     * sections the drop changed, [sectionId] (where [key] landed) and the one it left. If [key]
+     * belongs to another section it moves to [sectionId], dropping its landscape pin so it takes a
+     * free place there; every other landscape pin stays. A section that gets a layout stops using
+     * its 1.1.0 portrait order. [MORE_APPS_KEY] is never assigned or pinned in landscape, and ends
+     * in at most one layout. One state update and one saved write. Ignored for unknown sections
+     * and keys (hidden items and empty folders included), [MORE_APPS_KEY] excepted, and until
+     * [apps] is loaded.
+     */
+    fun placePortrait(key: String, sectionId: String, layouts: Map<String, PortraitLayout>) {
+        synchronized(layoutLock) {
+            val snapshot = layoutSnapshot() ?: return
+            if (!snapshot.sections.has(sectionId)) return
+            if (key != MORE_APPS_KEY) {
+                val item = snapshot.allItems().withoutHidden(snapshot.hidden).firstOrNull { it.key == key } ?: return
+                if (item.isEmptyFolder()) return
+            }
+            val given = layouts.filter { (id, layout) ->
+                snapshot.sections.has(id) && layout.columns in MIN_PORTRAIT_COLUMNS..MAX_PORTRAIT_COLUMNS
+            }
+            sectionStore.edit { state ->
+                // "Más apps" is never assigned or pinned here: landscape keeps it floating.
+                val moved = key != MORE_APPS_KEY && state.sectionOf(key) != sectionId
+                val keepsMoreApps = given.values.any { MORE_APPS_KEY in it.pins }
+                val old = if (keepsMoreApps) {
+                    state.portraitLayouts.mapValues { (_, l) -> l.copy(pins = l.pins - MORE_APPS_KEY) }
+                } else state.portraitLayouts
+                state.copy(
+                    assignments = if (moved) state.assignments + (key to sectionId) else state.assignments,
+                    pins = if (moved) state.pins - key else state.pins,
+                    portraitLayouts = old + given,
+                )
+            }
+        }
+    }
+
     /** One top-level item while a folder change is planned: its key and what it adds to the order. */
     private class ItemPlan(val key: String, val orderKeys: MutableList<String>)
 
@@ -752,7 +789,7 @@ class AppRepository(context: Context) {
                 state.copy(
                     assignments = state.assignments + (folderKey to sectionId),
                     pins = if (pin != null) pins + (folderKey to pin) else pins,
-                )
+                ).withPortraitPinMoved(packageName, folderKey)
             }
             folderStore.update { it + folder }
             return folder.id
@@ -783,7 +820,7 @@ class AppRepository(context: Context) {
                 state.copy(
                     assignments = if (deletedKey != null) state.assignments - deletedKey else state.assignments,
                     pins = state.pins - gone.toSet(),
-                )
+                ).withoutPortraitPins(gone.toSet())
             }
             val deletedId = deletedKey?.removePrefix(FOLDER_KEY_PREFIX)
             folderStore.update { folders ->
@@ -827,7 +864,8 @@ class AppRepository(context: Context) {
                     pins -= folderPlan.key
                     if (folderPin != null) pins += packageName to folderPin
                 }
-                state.copy(assignments = assignments, pins = pins)
+                val next = state.copy(assignments = assignments, pins = pins).withoutPortraitPins(setOf(packageName))
+                if (dissolved) next.withPortraitPinMoved(folderPlan.key, packageName) else next
             }
             folderStore.update { folders ->
                 folders.mapNotNull { folder ->
@@ -868,7 +906,7 @@ class AppRepository(context: Context) {
                 state.copy(
                     assignments = state.assignments - folderKey + members.associateWith { sectionId },
                     pins = state.pins - folderKey - members.toSet(),
-                )
+                ).withoutPortraitPins(members.toSet() + folderKey)
             }
             folderStore.update { folders -> folders.filterNot { it.id == folderId } }
             savePlannedOrder(plans)

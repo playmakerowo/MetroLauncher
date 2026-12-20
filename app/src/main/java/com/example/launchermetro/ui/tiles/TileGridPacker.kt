@@ -585,6 +585,9 @@ internal class SectionPacker {
         val sizes: PackSizes,
         val movingKey: String?,
         val movingSpan: Int,
+        val reserved: Int,
+        val emptyAtPickUp: Boolean,
+        val movingRowSpan: Int,
         val columnCount: Int,
         val groups: List<SectionGroup>,
     ) {
@@ -595,7 +598,11 @@ internal class SectionPacker {
             sizes: PackSizes,
             movingKey: String?,
             movingSpan: Int,
+            reserved: Int,
+            emptyAtPickUp: Boolean,
+            movingRowSpan: Int,
         ): Boolean = this.isLast == isLast && this.hasMore == hasMore && this.movingKey == movingKey && this.movingSpan == movingSpan &&
+            this.reserved == reserved && this.emptyAtPickUp == emptyAtPickUp && this.movingRowSpan == movingRowSpan &&
             this.sizes == sizes && this.section == section
     }
 
@@ -619,6 +626,7 @@ internal class SectionPacker {
         clockCells: Int,
         weekCells: Int,
         movingKey: String?,
+        held: HeldSlots? = null,
     ): List<SectionGroup> {
         val sizes = PackSizes(cellsPerColumn, clockCells, weekCells)
         val result = ArrayList<SectionGroup>()
@@ -634,6 +642,11 @@ internal class SectionPacker {
             sections.firstNotNullOfOrNull { s -> s.items.firstOrNull { it.key == movingKey } }
                 ?.let { columnSpanOf(it, weekCells) } ?: SHORT_TILE_SPAN
         }
+        val movingRowSpan = if (movingKey == null) 0 else {
+            sections.firstNotNullOfOrNull { s -> s.items.firstOrNull { it.key == movingKey } }?.let { rowSpanOf(it, clockCells) } ?: SHORT_TILE_SPAN
+        }
+        // Fixed at pick-up (R95): while a tile is held, the slots of a section do not depend on the preview.
+        val fixed = held?.takeIf { it.key == movingKey }
         var columnOffset = 0
         for ((index, section) in sections.withIndex()) {
             val isLast = index == lastShown
@@ -648,10 +661,12 @@ internal class SectionPacker {
                 else -> MOVING_ELSEWHERE
             }
             val old = packed[section.id]
-            val current = if (old != null && old.isFor(section, isLast, hasMore, sizes, moving, movingSpan)) {
+            val reserved = fixed?.columns?.get(section.id) ?: 0
+            val emptyAtPickUp = fixed != null && section.id in fixed.empty
+            val current = if (old != null && old.isFor(section, isLast, hasMore, sizes, moving, movingSpan, reserved, emptyAtPickUp, movingRowSpan)) {
                 old
             } else {
-                packGroups(section, isLast, hasMore, sizes, moving, movingSpan, old?.groups.orEmpty())
+                packGroups(section, isLast, hasMore, sizes, moving, movingSpan, reserved, emptyAtPickUp, movingRowSpan, old?.groups.orEmpty())
             }
             next[section.id] = current
             for (group in current.groups) {
@@ -670,6 +685,9 @@ internal class SectionPacker {
         sizes: PackSizes,
         movingKey: String?,
         movingSpan: Int,
+        reserved: Int,
+        emptyAtPickUp: Boolean,
+        movingRowSpan: Int,
         oldGroups: List<SectionGroup>,
     ): Packed {
         val items = section.drawnItems(hasMore)
@@ -681,13 +699,20 @@ internal class SectionPacker {
             weekCells = sizes.weekCells,
             bandWidthOverride = if (movingKey != null && items.isEmpty()) 1 else 0,
         )
-        val slotColumns = if (movingKey != null) layout.extent(movingKey, movingSpan) else 0
+        // With a fixed reservation (a tile is held): it, or where the tile is drawn now if that is further. Else one extra column.
+        val slotColumns = when {
+            movingKey == null -> 0
+            reserved > 0 -> maxOf(reserved, layout.tile(movingKey)?.let { it.column + it.span } ?: 0)
+            else -> layout.extent(movingKey, movingSpan)
+        }
+        // A section that was empty at pick-up shows only the cells the held tile needs.
+        val heldRows = (1 shl minOf(movingRowSpan, sizes.rows)) - 1
         val tilesByColumn = withFocusLinks(layout.tiles).groupBy { it.column }
         val columns = List(maxOf(layout.columnCount, slotColumns)) { column ->
             // REQ-2: an empty section in move mode shows exactly one 1x1 slot at the top-left cell.
             val slotRows = when {
-                layout.isEmpty() && movingKey != null && column == 0 -> 1
-                column < slotColumns -> layout.freeRows(column)
+                layout.isEmpty() && movingKey != null && column == 0 && reserved == 0 -> 1
+                column < slotColumns -> if (emptyAtPickUp) layout.freeRows(column) and heldRows else layout.freeRows(column)
                 else -> 0
             }
             TileColumn(
@@ -705,6 +730,9 @@ internal class SectionPacker {
             sizes = sizes,
             movingKey = movingKey,
             movingSpan = movingSpan,
+            reserved = reserved,
+            emptyAtPickUp = emptyAtPickUp,
+            movingRowSpan = movingRowSpan,
             columnCount = columns.size,
             groups = groups.mapIndexed { index, group ->
                 SectionGroup(

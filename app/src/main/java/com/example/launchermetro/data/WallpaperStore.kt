@@ -1,6 +1,7 @@
 package com.example.launchermetro.data
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -107,10 +108,15 @@ class WallpaperStore(context: Context) {
         val metrics = appContext.resources.displayMetrics
         val displayWidth = maxOf(metrics.widthPixels, metrics.heightPixels)
         val displayHeight = minOf(metrics.widthPixels, metrics.heightPixels)
+        // Phones rotate: keep the whole image, scaled so its short side is a square-ish size, and
+        // let the drawing crop it per orientation. Android TV keeps the landscape crop.
+        val isTv = appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+        val keepWhole = !isTv
         // Target size in the stored image's axes, before rotation.
         val swapsAxes = orientation in AXIS_SWAPPING_ORIENTATIONS
-        val targetWidth = if (swapsAxes) displayHeight else displayWidth
-        val targetHeight = if (swapsAxes) displayWidth else displayHeight
+        val squareSide = displayHeight * 3 / 2
+        val targetWidth = if (keepWhole) squareSide else if (swapsAxes) displayHeight else displayWidth
+        val targetHeight = if (keepWhole) squareSide else if (swapsAxes) displayWidth else displayHeight
 
         val options = BitmapFactory.Options().apply {
             inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, targetWidth, targetHeight)
@@ -119,7 +125,7 @@ class WallpaperStore(context: Context) {
             ?: throw IOException("Image could not be decoded")
         currentCoroutineContext().ensureActive()
 
-        val result = cropScaleAndRotate(decoded, targetWidth, targetHeight, orientation)
+        val result = cropScaleAndRotate(decoded, targetWidth, targetHeight, orientation, keepWhole)
         if (result !== decoded) decoded.recycle()
         // JPEG has no alpha. Match what load() will show after a restart.
         result.setHasAlpha(false)
@@ -165,13 +171,16 @@ class WallpaperStore(context: Context) {
         targetWidth: Int,
         targetHeight: Int,
         orientation: Int,
+        keepWhole: Boolean = false,
     ): Bitmap {
         val coverScale = maxOf(
             targetWidth.toFloat() / source.width,
             targetHeight.toFloat() / source.height,
         )
-        val cropWidth = (targetWidth / coverScale).roundToInt().coerceIn(1, source.width)
-        val cropHeight = (targetHeight / coverScale).roundToInt().coerceIn(1, source.height)
+        val cropWidth = if (keepWhole) source.width else
+            (targetWidth / coverScale).roundToInt().coerceIn(1, source.width)
+        val cropHeight = if (keepWhole) source.height else
+            (targetHeight / coverScale).roundToInt().coerceIn(1, source.height)
         val matrix = Matrix()
         if (coverScale < 1f) matrix.setScale(coverScale, coverScale)
         matrix.postOrientation(orientation)

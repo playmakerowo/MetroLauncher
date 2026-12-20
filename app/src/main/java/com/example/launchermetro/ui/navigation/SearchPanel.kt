@@ -40,6 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -195,6 +198,7 @@ fun SearchPanel(
             padding = FOLDER_PANEL_PADDING,
             // The caller animates the whole panel (PanelTransition).
             entrance = false,
+            separators = false,
         ) {
             Row(
                 modifier = Modifier.width(gridWidth),
@@ -291,7 +295,29 @@ fun SearchPanel(
                 LazyVerticalGrid(
                     columns = cells,
                     state = gridState,
-                    modifier = resultsModifier,
+                    // Thin scroll bar (as in the open folder), in the right edge padding, so tiles do not move. Drawn
+                    // only when the rows do not fit the real visible height (keyboard included). The scroll state is
+                    // read while drawing: scrolling redraws the bar and recomposes nothing.
+                    modifier = resultsModifier.drawWithContent {
+                        drawContent()
+                        val rows = (results.size + columns - 1) / columns
+                        val pitch = (FOLDER_APPS_CELL_SIZE + TILE_GUTTER).toPx()
+                        val edge = FOLDER_APPS_EDGE_PADDING.toPx()
+                        val content = rows * pitch - TILE_GUTTER.toPx() + edge * 2
+                        val range = content - size.height
+                        if (range > 0f) {
+                            val width = OVERLAY_SCROLLBAR_WIDTH.toPx()
+                            val left = size.width - width
+                            drawRect(OVERLAY_SCROLLBAR_TRACK_COLOR, Offset(left, 0f), Size(width, size.height))
+                            val thumb = (size.height * size.height / content)
+                                .coerceAtLeast(OVERLAY_SCROLLBAR_MIN_THUMB.toPx())
+                                .coerceAtMost(size.height)
+                            val scrolled = (gridState.firstVisibleItemIndex / columns) * pitch +
+                                gridState.firstVisibleItemScrollOffset
+                            val top = (size.height - thumb) * (scrolled / range).coerceIn(0f, 1f)
+                            drawRect(OVERLAY_SCROLLBAR_THUMB_COLOR, Offset(left, top), Size(width, thumb))
+                        }
+                    },
                     contentPadding = FOLDER_APPS_CONTENT_PADDING,
                     horizontalArrangement = FOLDER_APPS_ARRANGEMENT,
                     verticalArrangement = FOLDER_APPS_ARRANGEMENT,

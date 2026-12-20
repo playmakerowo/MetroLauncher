@@ -13,8 +13,8 @@ android {
         applicationId = "com.metroLauncher"
         minSdk = 24
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 4
+        versionName = "1.1.0"
     }
 
     // "full" = sideload APK (VPN switch on); "play" = Google Play AAB (VPN switch off).
@@ -36,6 +36,20 @@ android {
             optimization {
                 enable = true
             }
+        }
+        // Test build that installs next to the published app: same optimization as release,
+        // own applicationId, debug key. Only the "full" flavour builds it (see androidComponents below).
+        create("dev") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            matchingFallbacks += listOf("release")
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    androidComponents {
+        beforeVariants { variantBuilder ->
+            if (variantBuilder.name == "playDev") variantBuilder.enable = false
         }
     }
     compileOptions {

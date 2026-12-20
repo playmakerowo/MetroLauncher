@@ -52,14 +52,16 @@ internal class SectionStore(context: Context) {
         synchronized(lock) {
             val current = _state.value
             if (!loaded || !current.has(sectionId) || current.assignments[key] == sectionId) return
+            val next = current.copy(
+                assignments = current.assignments + (key to sectionId),
+                pins = current.pins - key,
+            ).withCleanPortrait()
             prefs.edit {
                 putString(SECTION_ITEM_PREFIX + key, sectionId)
                 remove(SECTION_PIN_PREFIX + key)
+                writePortrait(current, next)
             }
-            _state.value = current.copy(
-                assignments = current.assignments + (key to sectionId),
-                pins = current.pins - key,
-            )
+            _state.value = next
         }
     }
 
@@ -87,14 +89,16 @@ internal class SectionStore(context: Context) {
                 validSpan,
                 validRowSpan,
             )
+            val next = current.copy(
+                assignments = current.assignments + (key to sectionId),
+                pins = current.pins + (key to pin),
+            ).withCleanPortrait()
             prefs.edit {
                 putString(SECTION_ITEM_PREFIX + key, sectionId)
                 putString(SECTION_PIN_PREFIX + key, encodePin(pin))
+                writePortrait(current, next)
             }
-            _state.value = current.copy(
-                assignments = current.assignments + (key to sectionId),
-                pins = current.pins + (key to pin),
-            )
+            _state.value = next
         }
     }
 
@@ -106,9 +110,10 @@ internal class SectionStore(context: Context) {
         synchronized(lock) {
             val current = _state.value
             if (!loaded) return
-            val next = transform(current)
+            val next = transform(current).withCleanPortrait()
             if (next == current) return
             prefs.edit {
+                writePortrait(current, next)
                 for ((key, id) in next.assignments) {
                     if (current.assignments[key] != id) putString(SECTION_ITEM_PREFIX + key, id)
                 }
@@ -166,18 +171,22 @@ internal class SectionStore(context: Context) {
             if (!loaded || id == FALLBACK_SECTION_ID || !current.has(id)) return
             val sections = current.sections.filterNot { it.id == id }
             val orphans = current.assignments.filterValues { it == id }.keys
+            val next = SectionState(
+                sections,
+                current.assignments + orphans.associateWith { FALLBACK_SECTION_ID },
+                current.pins - orphans,
+                current.portraitOrders,
+                current.portraitLayouts,
+            ).withCleanPortrait()
             prefs.edit {
                 putString(SECTION_PREFS_KEY, encode(sections))
                 orphans.forEach {
                     putString(SECTION_ITEM_PREFIX + it, FALLBACK_SECTION_ID)
                     remove(SECTION_PIN_PREFIX + it)
                 }
+                writePortrait(current, next)
             }
-            _state.value = SectionState(
-                sections,
-                current.assignments + orphans.associateWith { FALLBACK_SECTION_ID },
-                current.pins - orphans,
-            )
+            _state.value = next
         }
     }
 
@@ -196,16 +205,73 @@ internal class SectionStore(context: Context) {
         }
         val assignments = HashMap<String, String>()
         val pins = HashMap<String, TilePin>()
+        val portrait = HashMap<String, List<String>>()
+        val layouts = HashMap<String, PortraitLayout>()
         for ((key, value) in prefs.all) {
             if (value !is String) continue
-            if (key.startsWith(SECTION_ITEM_PREFIX)) {
+            if (key.startsWith(SECTION_PORTRAIT_LAYOUT_PREFIX)) {
+                decodeLayout(value)?.let { layouts[key.removePrefix(SECTION_PORTRAIT_LAYOUT_PREFIX)] = it }
+            } else if (key.startsWith(SECTION_PORTRAIT_PREFIX)) {
+                decodeKeys(value)?.let { portrait[key.removePrefix(SECTION_PORTRAIT_PREFIX)] = it }
+            } else if (key.startsWith(SECTION_ITEM_PREFIX)) {
                 assignments[key.removePrefix(SECTION_ITEM_PREFIX)] = value
             } else if (key.startsWith(SECTION_PIN_PREFIX)) {
                 // A damaged value is skipped.
                 decodePin(value)?.let { pins[key.removePrefix(SECTION_PIN_PREFIX)] = it }
             }
         }
-        return SectionState(sections, assignments, pins)
+        return SectionState(sections, assignments, pins, portrait, layouts)
+    }
+
+    /** Saves the portrait orders that differ between [old] and [next]; an empty one is removed. */
+    private fun android.content.SharedPreferences.Editor.writePortrait(old: SectionState, next: SectionState) {
+        if (old.portraitLayouts !== next.portraitLayouts) {
+            for ((id, layout) in next.portraitLayouts) {
+                if (old.portraitLayouts[id] != layout) putString(SECTION_PORTRAIT_LAYOUT_PREFIX + id, encodeLayout(layout))
+            }
+            for (id in old.portraitLayouts.keys) {
+                if (id !in next.portraitLayouts) remove(SECTION_PORTRAIT_LAYOUT_PREFIX + id)
+            }
+        }
+        if (old.portraitOrders === next.portraitOrders) return
+        for ((id, keys) in next.portraitOrders) {
+            if (old.portraitOrders[id] != keys) putString(SECTION_PORTRAIT_PREFIX + id, JSONArray(keys).toString())
+        }
+        for (id in old.portraitOrders.keys) {
+            if (id !in next.portraitOrders) remove(SECTION_PORTRAIT_PREFIX + id)
+        }
+    }
+
+    private fun encodeLayout(layout: PortraitLayout): String {
+        val pins = JSONObject()
+        layout.pins.forEach { (key, pin) -> pins.put(key, JSONArray().put(pin.column).put(pin.row)) }
+        return JSONObject().put("c", layout.columns).put("p", pins).toString()
+    }
+
+    /** Null when damaged; a bad pin is skipped, not the whole layout. */
+    private fun decodeLayout(raw: String): PortraitLayout? = try {
+        val json = JSONObject(raw)
+        val columns = json.getInt("c")
+        val source = json.getJSONObject("p")
+        val pins = LinkedHashMap<String, PortraitPin>()
+        for (key in source.keys()) {
+            val cell = source.optJSONArray(key) ?: continue
+            val column = cell.optInt(0, -1)
+            val row = cell.optInt(1, -1)
+            if (column in 0 until columns && row in 0..MAX_PORTRAIT_ROW && pins.size < MAX_PORTRAIT_ORDER) {
+                pins[key] = PortraitPin(column, row)
+            }
+        }
+        if (columns in MIN_PORTRAIT_COLUMNS..MAX_PORTRAIT_COLUMNS && pins.isNotEmpty()) PortraitLayout(columns, pins) else null
+    } catch (e: JSONException) {
+        null
+    }
+
+    private fun decodeKeys(raw: String): List<String>? = try {
+        val array = JSONArray(raw)
+        (0 until array.length()).map { array.getString(it) }
+    } catch (e: JSONException) {
+        null
     }
 
     /** "column,row,stamp", plus ",span,rowSpan" when a size is known. Old three-field pins still load. */

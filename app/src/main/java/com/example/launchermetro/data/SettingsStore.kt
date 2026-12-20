@@ -21,6 +21,11 @@ class SettingsStore(context: Context) {
     private val _settings = MutableStateFlow(readSettings())
     val settings: StateFlow<LauncherSettings> = _settings.asStateFlow()
 
+    /** Sets the portrait width, clamped to [MIN_PORTRAIT_COLUMNS]..[MAX_PORTRAIT_COLUMNS]. Saved layouts are not touched. */
+    fun setPortraitColumns(n: Int) {
+        update { it.copy(portraitColumns = n.coerceIn(MIN_PORTRAIT_COLUMNS, MAX_PORTRAIT_COLUMNS)) }
+    }
+
     /** Sets the grid density, clamped to [MIN_CELLS_PER_COLUMN]..[MAX_CELLS_PER_COLUMN]. */
     fun setCellsPerColumn(n: Int) {
         update { it.copy(cellsPerColumn = n.coerceIn(MIN_CELLS_PER_COLUMN, MAX_CELLS_PER_COLUMN)) }
@@ -123,6 +128,7 @@ class SettingsStore(context: Context) {
             _settings.value = next
             prefs.edit {
                 putInt(SETTINGS_KEY_CELLS_PER_COLUMN, next.cellsPerColumn)
+                putInt(SETTINGS_KEY_PORTRAIT_COLUMNS, next.portraitColumns)
                 putInt(SETTINGS_KEY_BACKGROUND_INDEX, next.backgroundIndex)
                 // A null value removes the key.
                 putString(SETTINGS_KEY_SUGGESTED_WALLPAPER, next.suggestedWallpaper)
@@ -150,6 +156,8 @@ class SettingsStore(context: Context) {
         return LauncherSettings(
             cellsPerColumn = prefs.getInt(SETTINGS_KEY_CELLS_PER_COLUMN, defaults.cellsPerColumn)
                 .coerceIn(MIN_CELLS_PER_COLUMN, MAX_CELLS_PER_COLUMN),
+            portraitColumns = prefs.getInt(SETTINGS_KEY_PORTRAIT_COLUMNS, defaults.portraitColumns)
+                .coerceIn(MIN_PORTRAIT_COLUMNS, MAX_PORTRAIT_COLUMNS),
             backgroundIndex = prefs.getInt(SETTINGS_KEY_BACKGROUND_INDEX, defaults.backgroundIndex),
             suggestedWallpaper = prefs.getString(SETTINGS_KEY_SUGGESTED_WALLPAPER, null),
             clockCells = validClockCells(prefs.getInt(SETTINGS_KEY_CLOCK_CELLS, defaults.clockCells)),

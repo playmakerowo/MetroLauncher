@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
@@ -96,8 +96,9 @@ fun SlotWidgetsPanel(
                 modifier = Modifier.heightIn(max = SLOT_LIST_MAX_HEIGHT),
                 verticalArrangement = Arrangement.spacedBy(OVERLAY_PANEL_SPACING),
             ) {
-                items(rows, key = { it.key }) { row ->
+                itemsIndexed(rows, key = { _, row -> row.key }) { index, row ->
                     val requester = if (row.key == firstFocusable) first else null
+                    val line = if (index > 0) Modifier.separatorAbove() else Modifier
                     when (row) {
                         is SlotRow.Heading -> Text(
                             text = stringResource(row.titleRes),
@@ -112,6 +113,7 @@ fun SlotWidgetsPanel(
                             label = stringResource(row.labelRes),
                             onClick = { onPickWidget(row.rowKey) },
                             focusRequester = requester,
+                            modifier = line,
                         )
                         is SlotRow.App -> OverlayIconRow(
                             icon = {
@@ -125,6 +127,7 @@ fun SlotWidgetsPanel(
                             label = row.label,
                             onClick = { onPickApp(row.packageName) },
                             focusRequester = requester,
+                            modifier = line,
                         )
                     }
                 }

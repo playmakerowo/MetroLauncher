@@ -247,12 +247,15 @@ fun MetroTileGrid(
     val movingKey = drag.heldKey ?: movingPackage
     val canFocus = focusEnabled && drag.heldKey == null
     // Move mode changes the layout too: it adds the empty columns a tile can be moved to, and the slots.
+    val memory = remember { GridMemory() }
     val packer = remember { SectionPacker() }
     // Edit mode: a tile is held (movingKey) or not (editing only). Held: as many extra columns as the tile is wide;
     // not held: one. Picking up or dropping changes the width, which animates like any move and keeps focus.
     val modeKey = movingKey ?: if (editing) EDITING_IDLE else null
-    val sectionGroups = remember(shownSections, cells, clockCells, weekCells, modeKey) {
-        packer.pack(shownSections, cells, clockCells, weekCells, modeKey)
+    // R95: the slots a held tile may use are fixed at pick-up, from the stored sections, and kept until it is dropped.
+    val heldSlots = Snapshot.withoutReadObservation { heldSlotsFor(memory, movingKey, sections, cells, clockCells, weekCells) }
+    val sectionGroups = remember(shownSections, cells, clockCells, weekCells, modeKey, heldSlots) {
+        packer.pack(shownSections, cells, clockCells, weekCells, modeKey, heldSlots)
     }
     // Providers backed by state: only the tile that calls one reads it, so a new value does not recompose the others.
     val latestNetwork = rememberUpdatedState(networkState)
@@ -276,7 +279,6 @@ fun MetroTileGrid(
     val entrance = remember { newGridEntrance() }
     val hasTiles = sectionGroups.isNotEmpty()
     remember(hasTiles) { hasTiles && animateEntrance && entrance?.prepare(sectionGroups) == true }
-    val memory = remember { GridMemory() }
     val positions = remember(sectionGroups, cells) { tilePositions(sectionGroups, cells) }
     val allItems = remember(sections) { sections.flatMap { it.items } }
     // The same map while the colors are the same, so a new order does not recompose the groups.
@@ -735,11 +737,31 @@ private class TouchView {
     var used = false
 }
 
+/** The [HeldSlots] of the tile [movingKey], taken when it is picked up and kept while it is held. Null with nothing held. */
+private fun heldSlotsFor(
+    memory: GridMemory,
+    movingKey: String?,
+    sections: List<LauncherSection>,
+    cells: Int,
+    clockCells: Int,
+    weekCells: Int,
+): HeldSlots? {
+    if (movingKey == null || movingKey == EDITING_IDLE) {
+        memory.heldSlots = null
+    } else if (memory.heldSlots?.key != movingKey) {
+        memory.heldSlots = heldSlotsOf(sections, movingKey, cells, clockCells, weekCells)
+    }
+    return memory.heldSlots
+}
+
 /** Last signal value applied by the grid. Plain holder, not state: it is only read and written from effects. */
 private class RestoreSignal(var applied: Int)
 
 /** What the grid keeps from one layout to the next. Plain holder, not state: see [RestoreSignal]. */
 private class GridMemory {
+    /** The slots reserved for the tile held now (see [heldSlotsFor]). */
+    var heldSlots: HeldSlots? = null
+
     /** Whether a tile was moving at the last layout change. */
     var wasMoving = false
 

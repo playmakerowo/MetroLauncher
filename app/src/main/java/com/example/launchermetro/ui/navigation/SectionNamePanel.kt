@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
@@ -98,10 +100,13 @@ fun SectionNamePanel(
         }
     }
 
+    val portrait = isPortraitWindow()
     Box(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(Unit) { detectTapGestures(onTap = { onDismiss() }) },
+            .pointerInput(Unit) { detectTapGestures(onTap = { onDismiss() }) }
+            // Portrait phone: stay below the status bar and above the keyboard (landscape is unchanged).
+            .then(if (portrait) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier),
     ) {
         OverlayPanel(
             entry = fieldFocus,

@@ -167,6 +167,14 @@ fun applyHomeKeyServiceAvailability(context: Context) {
     if (!availabilityChecked.compareAndSet(false, true)) return
     val pm = context.packageManager
     val component = ComponentName(context, HomeKeyService::class.java)
+    // Not declared in this build (e.g. DEV): the getter would throw.
+    try {
+        pm.getServiceInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS)
+    } catch (_: PackageManager.NameNotFoundException) {
+        return
+    } catch (_: RuntimeException) {
+        return
+    }
     val wanted = if (pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
         // Only undo our own disabling.
         if (pm.getComponentEnabledSetting(component) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return

@@ -88,6 +88,18 @@ internal const val SECTION_ITEM_PREFIX = "item:"
  */
 internal const val SECTION_PIN_PREFIX = "pin:"
 
+/** Prefix of the saved portrait order of one section: "portrait:" + section id, a JSON array of item keys. */
+internal const val SECTION_PORTRAIT_PREFIX = "portrait:"
+
+/** Prefix of the saved portrait layout of one section: "playout:" + section id, JSON {"c":columns,"p":{key:[column,row]}}. */
+internal const val SECTION_PORTRAIT_LAYOUT_PREFIX = "playout:"
+
+/** Highest row accepted in a portrait layout. */
+internal const val MAX_PORTRAIT_ROW = 200
+
+/** Most keys kept in one section's portrait order or layout. */
+internal const val MAX_PORTRAIT_ORDER = 400
+
 internal const val SECTION_NAME_MAX_LENGTH = 24
 
 /** Largest saved size of a pinned tile, in cells. Larger saved values count as unknown. */
@@ -97,6 +109,7 @@ internal const val MAX_PIN_SPAN = 16
 internal const val SETTINGS_PREFS_NAME = "launcher_settings"
 
 internal const val SETTINGS_KEY_CELLS_PER_COLUMN = "cells_per_column"
+internal const val SETTINGS_KEY_PORTRAIT_COLUMNS = "portrait_columns"
 internal const val SETTINGS_KEY_BACKGROUND_INDEX = "background_index"
 internal const val SETTINGS_KEY_SUGGESTED_WALLPAPER = "suggested_wallpaper"
 internal const val SETTINGS_KEY_CLOCK_CELLS = "clock_cells"

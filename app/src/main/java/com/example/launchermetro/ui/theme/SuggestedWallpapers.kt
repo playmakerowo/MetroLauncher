@@ -875,7 +875,8 @@ private fun pines(size: Size, trees: FloatArray): Path = Path().apply {
     for (i in trees.indices step 3) {
         val cx = trees[i] * size.width
         val treeHeight = trees[i + 1] * size.height
-        val halfWidth = trees[i + 2] * size.height / 2f
+        // Trees keep their look in portrait: width follows the shorter side (equal to the height in landscape).
+        val halfWidth = trees[i + 2] * size.minDimension / 2f
         addPineTiers(cx, size.height - treeHeight, treeHeight, halfWidth)
     }
 }

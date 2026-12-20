@@ -7,6 +7,11 @@ internal const val MIN_CELLS_PER_COLUMN = 3
 internal const val MAX_CELLS_PER_COLUMN = 6
 internal const val DEFAULT_CELLS_PER_COLUMN = 4
 
+/** Portrait grid width in cells, clamped to this range. Independent from the landscape density. */
+internal const val MIN_PORTRAIT_COLUMNS = 3
+internal const val MAX_PORTRAIT_COLUMNS = 6
+internal const val DEFAULT_PORTRAIT_COLUMNS = 4
+
 /** Number of navigation sounds to choose from. */
 const val NAVIGATION_SOUND_COUNT = 4
 
@@ -39,6 +44,8 @@ internal const val WEEK_CELLS_LARGE = 3
 @Immutable
 data class LauncherSettings(
     val cellsPerColumn: Int = DEFAULT_CELLS_PER_COLUMN,
+    /** Cells per row in portrait, [MIN_PORTRAIT_COLUMNS]..[MAX_PORTRAIT_COLUMNS]. */
+    val portraitColumns: Int = DEFAULT_PORTRAIT_COLUMNS,
     val backgroundIndex: Int = 0,
     val suggestedWallpaper: String? = null,
     val clockCells: Int = CLOCK_CELLS_LARGE,

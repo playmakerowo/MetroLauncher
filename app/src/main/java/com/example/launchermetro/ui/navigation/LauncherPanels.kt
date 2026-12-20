@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.example.launchermetro.R
 import com.example.launchermetro.data.AppLanguage
 import androidx.compose.foundation.Image
@@ -89,7 +91,12 @@ import com.example.launchermetro.ui.theme.SuggestedWallpaper
 import com.example.launchermetro.ui.theme.suggestedWallpaper
 import androidx.compose.ui.graphics.ImageBitmap
 import com.example.launchermetro.ui.theme.backgroundBrushFor
+import com.example.launchermetro.ui.tiles.FOLDER_APPS_DEFAULT_ROWS
 import com.example.launchermetro.ui.tiles.FOLDER_APPS_WIDTH
+import com.example.launchermetro.ui.tiles.folderAppsHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.ui.platform.LocalContext
 import com.example.launchermetro.ui.tiles.FolderAppsGrid
 import kotlinx.coroutines.flow.StateFlow
 
@@ -628,6 +635,7 @@ fun SizeListPanel(
                 OverlayRow(
                     label = pluralStringResource(R.plurals.weekly_size_cells, weekCells, weekCells),
                     onClick = onToggleWeek,
+                    modifier = Modifier.separatorAbove(),
                 )
             }
             itemsIndexed(apps, key = { _, app -> app.packageName }) { _, app ->
@@ -638,10 +646,11 @@ fun SizeListPanel(
                         stringResource(if (app.wide) R.string.size_long else R.string.size_short),
                     ),
                     onClick = { onToggleWide(app.packageName, !app.wide) },
+                    modifier = Modifier.separatorAbove(),
                 )
             }
             item {
-                OverlayRow(label = stringResource(R.string.action_back), onClick = onBack)
+                OverlayRow(label = stringResource(R.string.action_back), onClick = onBack, modifier = Modifier.separatorAbove())
             }
         }
     }
@@ -704,34 +713,57 @@ fun FolderPanel(
                 .padding(FOLDER_PANEL_PADDING)
                 // Taps on the panel itself must not reach the scrim and close it.
                 .then(if (closing) Modifier else Modifier.pointerInput(Unit) { detectTapGestures(onTap = {}) }),
-            verticalArrangement = Arrangement.spacedBy(OVERLAY_PANEL_SPACING),
         ) {
-            // Exactly the width of the app grid: the panel wraps the grid, and the title row is fixed to
-            // the same width, so the X sits at the panel's right edge.
-            Row(
-                modifier = Modifier.width(FOLDER_APPS_WIDTH),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OverlayTitle(name, modifier = Modifier.weight(1f))
-                OverlayItem(
-                    onClick = { if (!closing) onClose() },
-                    modifier = Modifier.size(OVERLAY_BUTTON_SIZE),
-                    focusRequester = closeRequester,
-                    contentAlignment = Alignment.Center,
-                ) {
-                    OverlayText(stringResource(R.string.close_glyph), modifier = Modifier.align(Alignment.Center))
-                }
+            // A narrow window (portrait phone) scales the 4-wide content down to fit; wide windows are untouched.
+            val windowWidthPx = LocalWindowInfo.current.containerSize.width
+            val marginPx = with(LocalDensity.current) { (FOLDER_PANEL_PADDING + FOLDER_PANEL_SCREEN_MARGIN).roundToPx() * 2 }
+            // Phones show 3 rows when padding, header and 3 rows fit between the system bars (centered panel: twice
+            // the larger bar); a phone in landscape keeps 2. The TV check is read once.
+            val context = LocalContext.current
+            val tv = remember(context) { isAndroidTv(context) }
+            val density = LocalDensity.current
+            val windowHeightPx = LocalWindowInfo.current.containerSize.height
+            val insets = WindowInsets.safeDrawing
+            val barPx = maxOf(insets.getTop(density), insets.getBottom(density))
+            val maxRows = if (tv) {
+                FOLDER_APPS_DEFAULT_ROWS
+            } else {
+                val needed = FOLDER_PANEL_PADDING * 2 + OVERLAY_BUTTON_SIZE + OVERLAY_PANEL_SPACING +
+                    folderAppsHeight(FOLDER_PHONE_ROWS) + FOLDER_PANEL_SCREEN_MARGIN * 2
+                if (with(density) { needed.roundToPx() } <= windowHeightPx - 2 * barPx) FOLDER_PHONE_ROWS else FOLDER_APPS_DEFAULT_ROWS
             }
-            // Sized by the grid itself: 4 cells wide, 1-2 rows visible, scrolls beyond 8 apps.
-            FolderAppsGrid(
-                apps = apps,
-                onAppClick = { packageName -> if (!closing) onLaunch(packageName) },
-                onAppLongClick = { packageName, bounds -> if (!closing) onAppLongClick(packageName, bounds) },
-                firstItemFocus = entryApp,
-                focusPackage = focusApp,
-                // UP from the top row goes to the close button; DOWN from the close button returns to the grid.
-                upFocus = closeRequester,
-            )
+            Column(
+                modifier = Modifier.shrinkToWidth(windowWidthPx - marginPx),
+                verticalArrangement = Arrangement.spacedBy(OVERLAY_PANEL_SPACING),
+            ) {
+                // Exactly the width of the app grid: the panel wraps the grid, and the title row is fixed to
+                // the same width, so the X sits at the panel's right edge.
+                Row(
+                    modifier = Modifier.width(FOLDER_APPS_WIDTH),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OverlayTitle(name, modifier = Modifier.weight(1f))
+                    OverlayItem(
+                        onClick = { if (!closing) onClose() },
+                        modifier = Modifier.size(OVERLAY_BUTTON_SIZE),
+                        focusRequester = closeRequester,
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        OverlayText(stringResource(R.string.close_glyph), modifier = Modifier.align(Alignment.Center))
+                    }
+                }
+                // Sized by the grid itself: 4 cells wide, 1-2 rows visible, scrolls beyond 8 apps.
+                FolderAppsGrid(
+                    apps = apps,
+                    onAppClick = { packageName -> if (!closing) onLaunch(packageName) },
+                    onAppLongClick = { packageName, bounds -> if (!closing) onAppLongClick(packageName, bounds) },
+                    firstItemFocus = entryApp,
+                    focusPackage = focusApp,
+                    // UP from the top row goes to the close button; DOWN from the close button returns to the grid.
+                    upFocus = closeRequester,
+                    maxRows = maxRows,
+                )
+            }
         }
     }
 }
@@ -816,7 +848,12 @@ fun AppListPanel(
                 )
             }
             item {
-                OverlayRow(label = stringResource(R.string.action_back), onClick = onBack, focusRequester = closeFocus)
+                OverlayRow(
+                    label = stringResource(R.string.action_back),
+                    onClick = onBack,
+                    focusRequester = closeFocus,
+                    modifier = Modifier.separatorAbove(),
+                )
             }
         }
     }
@@ -848,7 +885,7 @@ private fun AppToggleRow(
     checkFocus: FocusRequester?,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(OVERLAY_ROW_HEIGHT),
+        modifier = Modifier.separatorAbove().fillMaxWidth().height(OVERLAY_ROW_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OverlayItem(
@@ -1041,8 +1078,12 @@ internal fun OverlayPanel(
     padding: Dp = OVERLAY_PANEL_PADDING,
     onKeyboardReturn: suspend () -> Unit = {},
     entrance: Boolean = true,
+    /** Thin lines between consecutive children and under the title; off for the tile grids (search). */
+    separators: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val tracker = remember { SeparatorTracker() }
+    val arrangement = remember(tracker) { TrackingArrangement(tracker) }
     val scrollState = rememberScrollState()
     var hasFocus by remember { mutableStateOf(false) }
     val inputMode = LocalInputModeManager.current.inputMode
@@ -1084,9 +1125,11 @@ internal fun OverlayPanel(
             } else Modifier)
             .padding(padding)
             .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier)
+            // After the scroll, so the lines between rows move with them.
+            .then(if (separators) Modifier.panelSeparators(tracker) else Modifier)
             // Taps on the panel must not reach the tap catcher behind it, which closes the dropdown.
             .pointerInput(Unit) { detectTapGestures(onTap = {}) },
-        verticalArrangement = Arrangement.spacedBy(OVERLAY_PANEL_SPACING),
+        verticalArrangement = arrangement,
         content = content,
     )
 }

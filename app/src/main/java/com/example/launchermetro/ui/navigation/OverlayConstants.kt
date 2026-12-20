@@ -22,6 +22,13 @@ internal val OVERLAY_FOCUS_BORDER_WIDTH = 2.dp
 internal val OVERLAY_PANEL_PADDING = 8.dp
 // Folder panel: wider margin around the 4-cell app grid (the grid width comes from TileLayoutConfig).
 internal val FOLDER_PANEL_PADDING = 16.dp
+// Free space kept between the folder panel and the screen edge when a narrow window scales the panel down (portrait).
+internal val FOLDER_PANEL_SCREEN_MARGIN = 8.dp
+
+/** Rows an open folder shows on phones when they fit the screen (the TV shows 2). */
+internal const val FOLDER_PHONE_ROWS = 3
+// Top bar in portrait: smaller side margin so up to 5 icons plus the magnifier fit 320 dp. Icon size stays.
+internal val SETTINGS_SIDE_PADDING_PORTRAIT = 12.dp
 internal val OVERLAY_PANEL_SPACING = 4.dp
 internal val OVERLAY_DIALOG_WIDTH = 300.dp
 internal const val OVERLAY_FOLDER_HEIGHT_FRACTION = 0.8f
@@ -111,6 +118,17 @@ internal const val SETUP_BODY_ALPHA = 0.75f
 
 // If the HOME role request returns without a role this fast, open home settings instead.
 internal const val ROLE_REQUEST_FALLBACK_MS = 1000L
+
+// Cover behind the system's translucent "default home" screens (see SystemScreenCover.kt).
+internal val SYSTEM_SCREEN_COVER_COLOR = Color(0xFF101418) // opaque, same tone as OVERLAY_PANEL_COLOR
+internal const val SYSTEM_SCREEN_COVER_ARM_TIMEOUT_MS = 3000L // launch never reached: cover removed
+internal const val SYSTEM_SCREEN_COVER_LAUNCH_TIMEOUT_MS = 2000L // launched but we were never paused: cover removed
+
+// Thin faint line between consecutive menu rows and under a panel title (see MenuSeparators.kt): drawn in the gap, so
+// no height changes. At least one physical pixel.
+internal val OVERLAY_SEPARATOR_WIDTH = 1.dp
+internal const val OVERLAY_SEPARATOR_ALPHA = 0.14f
+internal val OVERLAY_SEPARATOR_COLOR = Color.White.copy(alpha = OVERLAY_SEPARATOR_ALPHA)
 
 // Scroll bar of the panels (OverlayPanel): thin, flat and square, drawn only while the content does not fit.
 internal val OVERLAY_SCROLLBAR_WIDTH = 3.dp

@@ -147,11 +147,18 @@ import com.example.launchermetro.ui.theme.LauncherMetroTheme
 import com.example.launchermetro.ui.theme.SuggestedWallpaper
 import com.example.launchermetro.ui.theme.rootBackground
 import com.example.launchermetro.ui.tiles.MetroTileGrid
+import com.example.launchermetro.data.PortraitLayout
+import com.example.launchermetro.ui.tiles.PortraitTileGrid
+import com.example.launchermetro.ui.navigation.isAndroidTv
+import com.example.launchermetro.ui.navigation.isPortraitWindow
 import com.example.launchermetro.ui.tiles.MoveStart
 import com.example.launchermetro.ui.tiles.moveStep
 import com.example.launchermetro.ui.tiles.sectionPins
 import com.example.launchermetro.ui.navigation.FOCUS_RESTORE_TIMEOUT_MS
 import com.example.launchermetro.ui.navigation.ROLE_REQUEST_FALLBACK_MS
+import com.example.launchermetro.ui.navigation.SYSTEM_SCREEN_COVER_ARM_TIMEOUT_MS
+import com.example.launchermetro.ui.navigation.SYSTEM_SCREEN_COVER_LAUNCH_TIMEOUT_MS
+import com.example.launchermetro.ui.navigation.SystemScreenCover
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -191,8 +198,18 @@ class MainActivity : ComponentActivity() {
         onResult(result.resultCode == android.app.Activity.RESULT_OK)
     }
 
+    // Cover behind the translucent system "default home" screens (TV only). Plain fields: never saved, so process
+    // death or recreation starts without it. Cleared by the next real ON_RESUME after a pause, the role result,
+    // a failed launch, or a timeout when we are never paused.
+    private var systemCoverVisible by mutableStateOf(false)
+    private var coverPausedSeen = false
+    private var coverToken = 0
+    private val coverHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val coverTimeout = Runnable { if (systemCoverVisible && !coverPausedSeen) clearSystemCover() }
+
     private var roleRequestAt: Long = 0L
     private val requestHomeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        clearSystemCover()
         val elapsed = android.os.SystemClock.elapsedRealtime() - roleRequestAt
         val roleHeld = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             val rm = getSystemService(android.app.role.RoleManager::class.java)
@@ -220,12 +237,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The manifest lets phones follow auto-rotation; Android TV always stays landscape.
+        if (isAndroidTv(this)) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         // Root screen: consume BACK so the launcher never finishes. HOME is handled by the system.
         onBackPressedDispatcher.addCallback(this) { }
         setContent {
             LauncherMetroTheme {
                 CompositionLocalProvider(LocalMenuAnimations provides menuAnimationsEnabled, LocalNavSound provides navSound) {
-                    LauncherScreen()
+                    Box(Modifier.fillMaxSize()) {
+                        LauncherScreen()
+                        SystemScreenCover(systemCoverVisible)
+                    }
                 }
             }
         }
@@ -322,6 +344,34 @@ class MainActivity : ComponentActivity() {
         }
         // The Confirm button's focus and the slot or tile that UP left (see EditFocus). Plain holder.
         val editFocus = remember { EditFocus() }
+        // Portrait: the window is taller than wide on a phone (never Android TV). A rotation recreates the activity, so
+        // this is fixed for this instance; the holder is for the remembered lambdas, which would keep the first value.
+        val portrait = isPortraitWindow()
+        val portraitHolder = remember { BooleanHolder() }.also { it.value = portrait }
+        var lastPortrait by rememberSaveable { mutableStateOf(portrait) }
+        // Once, on the first composition of a recreated activity. When the window shape changed (rotation), the edit
+        // mode is left in both directions (every step and drop is already saved, so nothing is half done) and an open
+        // panel is closed: its anchors and sizes belong to the other shape. Pins are not touched. Portrait never holds
+        // a tile or has slots.
+        remember {
+            if (portrait) {
+                movingKey = null
+                slotSection = null
+            }
+            if (lastPortrait != portrait) {
+                editing = false
+                movingKey = null
+                panel = LauncherPanel.None
+                panelTarget = null
+                folderApp = null
+                folderNeighbor = null
+                slotSection = null
+                appListFromSettings = false
+                wallpaperFromTile = false
+                lastPortrait = portrait
+            }
+            true
+        }
         // Focus of the optional bar icons. Plain holders: read when an icon disappears or a setting hides it.
         val vpnIconFocused = remember { BooleanHolder() }
         val bellIconFocused = remember { BooleanHolder() }
@@ -621,6 +671,10 @@ class MainActivity : ComponentActivity() {
             { key: String ->
                 if (!editing) {
                     false
+                } else if (portraitHolder.value) {
+                    // Portrait reorders by dragging: a tap neither picks up nor opens anything.
+                    focusedKey.value = key
+                    true
                 } else {
                     if (movingKey != null) {
                         dropHeld()
@@ -649,6 +703,12 @@ class MainActivity : ComponentActivity() {
         // The drop of a touch drag: the whole layout in one update, straight away.
         val onTouchDrop: (String, Map<String, Map<String, TilePin>>) -> Unit = remember {
             { _: String, pins: Map<String, Map<String, TilePin>> -> repository.placeTiles(pins) }
+        }
+        // The drop of a portrait drag: the order of one section (and the section of the tile), never landscape pins.
+        val onPortraitDrop: (String, String, Map<String, PortraitLayout>) -> Unit = remember {
+            { key: String, sectionId: String, layouts: Map<String, PortraitLayout> ->
+                repository.placePortrait(key, sectionId, layouts)
+            }
         }
         val onAppClick: (String) -> Unit = remember {
             { packageName: String ->
@@ -829,7 +889,17 @@ class MainActivity : ComponentActivity() {
         val onMoveTile: () -> Unit = remember {
             {
                 val key = panelTarget
-                if (key != null) startMode(key)
+                if (key != null) {
+                    if (portraitHolder.value) {
+                        // Portrait drags with the finger: the mode starts with nothing held.
+                        focusedKey.value = key
+                        editing = true
+                        movingKey = null
+                        moveStart = null
+                    } else {
+                        startMode(key)
+                    }
+                }
                 closePanel()
             }
         }
@@ -894,6 +964,9 @@ class MainActivity : ComponentActivity() {
         }
         val onCellsChange: (Int) -> Unit = remember {
             { count: Int -> settingsStore.setCellsPerColumn(count) }
+        }
+        val onPortraitColumnsChange: (Int) -> Unit = remember {
+            { count: Int -> settingsStore.setPortraitColumns(count) }
         }
         val onReorder: () -> Unit = remember {
             {
@@ -1702,6 +1775,7 @@ class MainActivity : ComponentActivity() {
                     onUserFocusChanged = { userIconFocused.value = it },
                     reorderFocus = reorderFocus,
                     showReorderIcon = settings.showReorderIcon,
+                    portrait = portrait,
                     onOpenReorder = { if (!editing) onReorder() },
                     onReorderFocusChanged = { reorderIconFocused.value = it },
                     networkFocus = networkFocus,
@@ -1754,7 +1828,41 @@ class MainActivity : ComponentActivity() {
                         // Collected here, so a change recomposes the grid only.
                         val networkState by repository.networkState.collectAsState()
                         val recentApps by repository.recentApps.collectAsState()
-                        MetroTileGrid(
+                        if (portrait) {
+                            PortraitTileGrid(
+                                sections = sectionsState.value,
+                                networkState = networkState,
+                                recentApps = recentApps,
+                                onAppClick = onAppClick,
+                                onFolderClick = onFolderClick,
+                                focusedPackage = focusedPackage,
+                                onTileFocused = onTileFocused,
+                                onLongPressSelect = onLongPressSelect,
+                                restoreFocusSignal = restoreFocusSignal,
+                                focusEnabled = panel == LauncherPanel.None,
+                                weather = weather,
+                                onClockClick = onClockClick,
+                                onMoreAppsClick = onMoreAppsClick,
+                                forecast = forecast,
+                                systemStats = repository.systemStats,
+                                onWeeklyWeatherClick = onWeeklyWeatherClick,
+                                onSystemClick = onSystemClick,
+                                onWallpapersClick = onWallpapersClick,
+                                onNetworkClick = onNetworkClick,
+                                onRecentAppsClick = onRecentAppsClick,
+                                onSimpleClockClick = onSimpleClockClick,
+                                onCalendarClick = onCalendarClick,
+                                clockCells = settings.clockCells,
+                                weekCells = settings.weekCells,
+                                cellsPerColumn = cells,
+                                columns = settings.portraitColumns,
+                                editing = editing,
+                                onDragStart = onTouchDragStart,
+                                onPortraitDrop = onPortraitDrop,
+                                moveAnimations = settings.moveAnimations,
+                                tileAnimations = settings.tileAnimations,
+                            )
+                        } else MetroTileGrid(
                             sections = sectionsState.value,
                             networkState = networkState,
                             recentApps = recentApps,
@@ -2003,8 +2111,8 @@ class MainActivity : ComponentActivity() {
                             onBack = onSubPanelBack,
                         )
                         else -> SideMenuPanel(
-                            cellsPerColumn = cells,
-                            onCellsPerColumnChange = onCellsChange,
+                            cellsPerColumn = if (portrait) settings.portraitColumns else cells,
+                            onCellsPerColumnChange = if (portrait) onPortraitColumnsChange else onCellsChange,
                             onOpenWallpaper = onOpenWallpaper,
                             onOpenAnimations = onOpenAnimations,
                             onReorder = onReorder,
@@ -2282,6 +2390,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        coverHandler.removeCallbacks(coverTimeout)
         navSound.disable()
         super.onDestroy()
     }
@@ -2332,8 +2441,15 @@ class MainActivity : ComponentActivity() {
         homeSignal.update { it + 1 }
     }
 
+    override fun onPause() {
+        // Only a pause after the cover went up counts: RESUMED can still be current right after the launch call.
+        if (systemCoverVisible) coverPausedSeen = true
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        if (systemCoverVisible && coverPausedSeen) clearSystemCover()
         defaultHomeSignal.update { it + 1 }
     }
 
@@ -2505,14 +2621,61 @@ class MainActivity : ComponentActivity() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             val roleManager = getSystemService(android.app.role.RoleManager::class.java)
             if (roleManager != null && !roleManager.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
-                val launched = runCatching {
-                    roleRequestAt = android.os.SystemClock.elapsedRealtime()
-                    requestHomeRole.launch(roleManager.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME))
-                }.isSuccess
-                if (launched) return
+                launchOverCover(
+                    start = {
+                        runCatching {
+                            roleRequestAt = android.os.SystemClock.elapsedRealtime()
+                            requestHomeRole.launch(roleManager.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME))
+                        }.isSuccess
+                    },
+                    onFail = { openHomeSettings() },
+                )
+                return
             }
         }
         openHomeSettings()
+    }
+
+    /**
+     * Runs [start] (which opens a translucent system screen) with the cover up on Android TV. The cover is shown
+     * first and [start] runs two frames later, so the cover is already drawn when the system screen appears. When
+     * [start] returns false the cover is removed and [onFail] runs. Elsewhere [start] runs at once, no cover.
+     */
+    private fun launchOverCover(start: () -> Boolean, onFail: () -> Unit) {
+        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
+            if (!start()) onFail()
+            return
+        }
+        val token = ++coverToken
+        coverPausedSeen = false
+        systemCoverVisible = true
+        scheduleCoverTimeout(SYSTEM_SCREEN_COVER_ARM_TIMEOUT_MS)
+        val choreographer = android.view.Choreographer.getInstance()
+        choreographer.postFrameCallback {
+            choreographer.postFrameCallback {
+                if (token != coverToken || !systemCoverVisible) return@postFrameCallback
+                val started = runCatching { start() }.getOrDefault(false)
+                if (started) {
+                    scheduleCoverTimeout(SYSTEM_SCREEN_COVER_LAUNCH_TIMEOUT_MS)
+                } else {
+                    clearSystemCover()
+                    onFail()
+                }
+            }
+        }
+    }
+
+    private fun scheduleCoverTimeout(delayMs: Long) {
+        coverHandler.removeCallbacks(coverTimeout)
+        coverHandler.postDelayed(coverTimeout, delayMs)
+    }
+
+    /** Removes the cover and its pending timeout. Safe to call at any time. */
+    private fun clearSystemCover() {
+        coverToken++
+        coverHandler.removeCallbacks(coverTimeout)
+        coverPausedSeen = false
+        systemCoverVisible = false
     }
 
     /** Opens the system app-info screen for [packageName] (used for the competing HOME launcher). */
@@ -2544,15 +2707,21 @@ class MainActivity : ComponentActivity() {
             Intent(Settings.ACTION_HOME_SETTINGS),
             Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
         )
-        for (intent in intents) {
-            try {
-                startActivity(intent)
-                return
-            } catch (_: ActivityNotFoundException) {
-            } catch (_: SecurityException) {
-            }
-        }
-        Toast.makeText(this, getString(R.string.toast_settings_failed), Toast.LENGTH_SHORT).show()
+        launchOverCover(
+            start = {
+                intents.any { intent ->
+                    try {
+                        startActivity(intent)
+                        true
+                    } catch (_: ActivityNotFoundException) {
+                        false
+                    } catch (_: SecurityException) {
+                        false
+                    }
+                }
+            },
+            onFail = { Toast.makeText(this, getString(R.string.toast_settings_failed), Toast.LENGTH_SHORT).show() },
+        )
     }
 
     private fun removeWallpaperImage() {
