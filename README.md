@@ -124,5 +124,17 @@ Proyecto independiente, sin relación con Microsoft, Google ni los autores de *V
 
 ## Licencia
 
-Todavía no se ha definido una licencia. Mientras tanto, se reservan todos los derechos sobre el código.
+Copyright (C) 2026 Mooonshine
+
+El código de este repositorio es software libre bajo la [GNU General Public License v3.0](LICENSE) (GPL-3.0). Puedes usarlo, estudiarlo, modificarlo y compartirlo. Si distribuyes una versión modificada o una app basada en él, debes publicar también su código fuente bajo la GPL-3.0 y conservar este aviso. Se ofrece sin ninguna garantía.
+
+Quedan fuera de esta licencia:
+
+- **El nombre "Metro Launcher TV", el icono y el banner** de la app. Si publicas tu propia versión, usa otro nombre y otro icono para que no se confunda con la original.
+- **Los sonidos** de `app/src/main/res/raw/`, adaptados de [Pixabay](https://pixabay.com/) bajo su propia licencia, que no permite redistribuirlos por separado.
+- **Los iconos del tiempo**, de Material Symbols, que mantienen su licencia Apache 2.0 (compatible con la GPL-3.0).
+
+### License (English)
+
+This code is free software under the [GNU General Public License v3.0](LICENSE). The name "Metro Launcher TV", its icon and banner are not covered: forks must use their own name and icon. The sounds in `app/src/main/res/raw/` come from Pixabay under the Pixabay Content License and may not be redistributed on their own. The weather icons keep their Apache 2.0 license.
 # MetroLauncher
