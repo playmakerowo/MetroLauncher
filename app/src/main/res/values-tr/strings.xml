@@ -151,11 +151,11 @@
     <string name="setup_competing_adb">Devre dışı bırak düğmesi yok mu? Bilgisayardan: %1$s</string>
     <string name="setup_all_done">Hazır</string>
     <string name="home_service_label">Metro Launcher TV: Ana Ekran düğmesi</string>
-    <string name="home_service_description">Ana Ekran düğmesini ve Google ana ekranının açılmasını algılayıp onun yerine Metro Launcher TV\'yi gösterir. Google\'ın hızlı panelini de açabilir. Ekranı okumaz, veri saklamaz veya paylaşmaz.</string>
+    <string name="home_service_description">Ana Ekran düğmesini ve televizyonun özgün ana ekranının açılmasını algılayıp onun yerine Metro Launcher TV\'yi gösterir. Google\'ın hızlı panelini de açabilir. Ekranı okumaz, veri saklamaz veya paylaşmaz.</string>
     <string name="setup_home_key_title">Ana Ekran düğmesi</string>
     <string name="setup_home_key_text">Bu TV\'de başka bir ana ekranın önceliği var. Ana Ekran düğmesinin bu başlatıcıyı açması için hizmeti açın.</string>
     <string name="home_key_consent_title">Erişilebilirlik hizmeti kullanılsın mı?</string>
-    <string name="home_key_consent_text">Metro Launcher TV, Ana Ekran düğmesine basıldığını ve Google ana ekranının açıldığını algılamak için Android\'in AccessibilityService API\'sini kullanır.\n\nYalnızca bu başlatıcıyı ve Google\'ın hızlı panelini açmak için kullanılır. Bu panel, Ana Ekran düğmesine uzun basınca, TV ayarları simgesinden veya menüdeki \"Cihaz ayarları\" seçeneğinden açılır. Diğer tuşlar normal çalışır ve yok sayılır.\n\nHiçbir şey toplanmaz, saklanmaz veya paylaşılmaz. İsteğe bağlıdır ve istediğiniz zaman erişilebilirlik ayarlarından kapatabilirsiniz.</string>
+    <string name="home_key_consent_text">Metro Launcher TV, Ana Ekran düğmesine basıldığını ve televizyonun özgün ana ekranının açıldığını algılamak için Android\'in AccessibilityService API\'sini kullanır.\n\nYalnızca bu başlatıcıyı ve Google\'ın hızlı panelini açmak için kullanılır. Bu panel, Ana Ekran düğmesine uzun basınca, TV ayarları simgesinden veya menüdeki \"Cihaz ayarları\" seçeneğinden açılır. Diğer tuşlar normal çalışır ve yok sayılır.\n\nHiçbir şey toplanmaz, saklanmaz veya paylaşılmaz. İsteğe bağlıdır ve istediğiniz zaman erişilebilirlik ayarlarından kapatabilirsiniz.</string>
     <string name="home_key_consent_accept">Kabul et ve ayarları aç</string>
     <string name="home_key_consent_decline">Şimdi değil</string>
     <string name="cd_setup_pending">Kurulum, adımlar eksik</string>
@@ -183,4 +183,7 @@
     <string name="menu_device_settings">Cihaz ayarları</string>
     <string name="language_auto">Otomatik</string>
     <string name="language_system_settings">Sistem dili</string>
+    <string name="menu_corners">Köşeler</string>
+    <string name="corners_square">Kare</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

@@ -149,11 +149,11 @@
     <string name="setup_competing_adb">沒有停用按鈕？在電腦上執行：%1$s</string>
     <string name="setup_all_done">已完成</string>
     <string name="home_service_label">Metro Launcher TV：主畫面按鈕</string>
-    <string name="home_service_description">偵測主畫面按鈕以及 Google 主畫面的開啟，以便改為顯示 Metro Launcher TV。也可以開啟 Google 快速面板。不會讀取螢幕內容，也不會儲存或分享任何資料。</string>
+    <string name="home_service_description">偵測主畫面按鈕以及 電視原本的主畫面的開啟，以便改為顯示 Metro Launcher TV。也可以開啟 Google 快速面板。不會讀取螢幕內容，也不會儲存或分享任何資料。</string>
     <string name="setup_home_key_title">主畫面按鈕</string>
     <string name="setup_home_key_text">這台電視上有其他主畫面優先。請開啟這項服務，讓主畫面按鈕開啟此啟動器。</string>
     <string name="home_key_consent_title">要使用無障礙服務嗎？</string>
-    <string name="home_key_consent_text">Metro Launcher TV 使用 Android 的 AccessibilityService API 來偵測主畫面按鈕的按下動作以及 Google 主畫面的開啟。\n\n僅用於開啟此啟動器和 Google 快速面板。長按主畫面按鈕、透過「電視設定」圖示或選單中的「裝置設定」即可開啟該面板。其他按鍵照常運作，並會被忽略。\n\n不會收集、儲存或分享任何資訊。此功能為選用，您可以隨時在無障礙設定中關閉。</string>
+    <string name="home_key_consent_text">Metro Launcher TV 使用 Android 的 AccessibilityService API 來偵測主畫面按鈕的按下動作以及 電視原本的主畫面的開啟。\n\n僅用於開啟此啟動器和 Google 快速面板。長按主畫面按鈕、透過「電視設定」圖示或選單中的「裝置設定」即可開啟該面板。其他按鍵照常運作，並會被忽略。\n\n不會收集、儲存或分享任何資訊。此功能為選用，您可以隨時在無障礙設定中關閉。</string>
     <string name="home_key_consent_accept">同意並開啟設定</string>
     <string name="home_key_consent_decline">暫時不要</string>
     <string name="cd_setup_pending">設定精靈，還有未完成的步驟</string>
@@ -181,4 +181,7 @@
     <string name="menu_device_settings">裝置設定</string>
     <string name="language_auto">自動</string>
     <string name="language_system_settings">系統語言</string>
+    <string name="menu_corners">圓角</string>
+    <string name="corners_square">方形</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

@@ -965,6 +965,9 @@ class MainActivity : ComponentActivity() {
         val onCellsChange: (Int) -> Unit = remember {
             { count: Int -> settingsStore.setCellsPerColumn(count) }
         }
+        val onCornerRadiusChange: (Int) -> Unit = remember {
+            { dp: Int -> settingsStore.setCornerRadiusDp(dp) }
+        }
         val onPortraitColumnsChange: (Int) -> Unit = remember {
             { count: Int -> settingsStore.setPortraitColumns(count) }
         }
@@ -1856,6 +1859,7 @@ class MainActivity : ComponentActivity() {
                                 weekCells = settings.weekCells,
                                 cellsPerColumn = cells,
                                 columns = settings.portraitColumns,
+                                cornerRadiusDp = settings.cornerRadiusDp,
                                 editing = editing,
                                 onDragStart = onTouchDragStart,
                                 onPortraitDrop = onPortraitDrop,
@@ -1888,6 +1892,7 @@ class MainActivity : ComponentActivity() {
                             moveAnimations = settings.moveAnimations,
                             animateEntrance = entranceOn,
                             cellsPerColumn = cells,
+                            cornerRadiusDp = settings.cornerRadiusDp,
                             restoreFocusSignal = restoreFocusSignal,
                             weather = weather,
                             onClockClick = onClockClick,
@@ -2113,6 +2118,8 @@ class MainActivity : ComponentActivity() {
                         else -> SideMenuPanel(
                             cellsPerColumn = if (portrait) settings.portraitColumns else cells,
                             onCellsPerColumnChange = if (portrait) onPortraitColumnsChange else onCellsChange,
+                            cornerRadiusDp = settings.cornerRadiusDp,
+                            onCornerRadiusChange = onCornerRadiusChange,
                             onOpenWallpaper = onOpenWallpaper,
                             onOpenAnimations = onOpenAnimations,
                             onReorder = onReorder,

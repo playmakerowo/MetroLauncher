@@ -14,10 +14,12 @@ data class DefaultHomeStatus(
     val roleHeld: Boolean,
     val competing: CompetingHome?,
     /**
-     * Null when the HOME-button service does not apply (Google's launcher is absent, disabled or not ahead of us, or
-     * the service is not in this build). Otherwise whether the user has turned it on: [HomeKeyServiceStatus.Disabled]
-     * is a pending step, [HomeKeyServiceStatus.Enabled] counts as HOME reaching us. In that case [competing] never
-     * holds Google's launcher: this step replaces its instruction.
+     * Null when the HOME-button service does not apply: not Android TV, the service is not in this build, or HOME
+     * reaches us by itself (no other HOME activity outranks ours, and we do not hold the role while HOME resolves
+     * elsewhere). Otherwise whether the user has turned it on: [HomeKeyServiceStatus.Disabled] is a pending step,
+     * [HomeKeyServiceStatus.Enabled] counts as HOME reaching us. While it applies [competing] is null for every
+     * package: this step replaces the "disable that launcher" instruction, which stays only as the fallback when the
+     * service is not available.
      */
     val homeKey: HomeKeyServiceStatus? = null,
 ) {
@@ -27,22 +29,19 @@ data class DefaultHomeStatus(
     val configured: Boolean = stepOneDone && competing == null && homeKey != HomeKeyServiceStatus.Disabled
 }
 
-private const val GOOGLE_LAUNCHER_PACKAGE_FOR_STATUS = "com.google.android.apps.tv.launcherx"
-
 /**
- * The service status when Google's launcher has a HOME activity with a higher priority than ours (so HOME cannot
- * reach us otherwise) and the service is in this build; null otherwise. A disabled package has no HOME activity in
- * the query, so it counts as absent.
+ * The service status when this is Android TV, the service is in this build and HOME does not reach us by itself:
+ * another package's HOME activity has a higher priority than ours (any package, system ones included, as the HOME key
+ * handling covers them), or we hold the HOME role (API 29+) and HOME still resolves to another package. A launcher
+ * that is only the current default with equal priority is solved by step 1, so it does not count until the role is
+ * held. Null otherwise. A disabled package has no HOME activity in the query, so it counts as absent.
  */
-private fun homeKeyStepStatus(context: Context): HomeKeyServiceStatus? {
-    val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-    val handlers = runCatching { context.packageManager.queryIntentActivities(homeIntent, 0) }.getOrNull()
-        ?: return null
-    val google = handlers.filter { it.activityInfo?.packageName == GOOGLE_LAUNCHER_PACKAGE_FOR_STATUS }
-    if (google.isEmpty()) return null
-    val ours = handlers.filter { it.activityInfo?.packageName == context.packageName }
-        .maxOfOrNull { it.priority } ?: Int.MIN_VALUE
-    if (google.maxOf { it.priority } <= ours) return null
+private fun homeKeyStepStatus(context: Context, roleHeld: Boolean, resolvedPkg: String?): HomeKeyServiceStatus? {
+    if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) return null
+    val outranked = outrankingHomes(context, skipExcluded = false).isNotEmpty()
+    val bypassed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && roleHeld && resolvedPkg != null &&
+        resolvedPkg != "android" && resolvedPkg != context.packageName
+    if (!outranked && !bypassed) return null
     val status = readHomeKeyServiceStatus(context)
     return if (status == HomeKeyServiceStatus.NotInBuild) null else status
 }
@@ -58,21 +57,21 @@ fun readDefaultHomeStatus(context: Context): DefaultHomeStatus {
         pm.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
     }.getOrNull()?.activityInfo
     val resolvedPkg = resolved?.packageName
-    val homeKey = homeKeyStepStatus(context)
-    val competing = if (resolvedPkg == null || resolvedPkg == context.packageName || resolvedPkg == "android" ||
-        (homeKey != null && resolvedPkg == GOOGLE_LAUNCHER_PACKAGE_FOR_STATUS)
-    ) {
-        null
-    } else {
-        val label = runCatching { resolved.loadLabel(pm).toString() }.getOrDefault(resolvedPkg)
-        CompetingHome(resolvedPkg, label)
-    }
+    val resolvesElsewhere = !(resolvedPkg == null || resolvedPkg == context.packageName || resolvedPkg == "android")
     val roleHeld = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         val roleManager = context.getSystemService(RoleManager::class.java)
         roleManager != null && runCatching { roleManager.isRoleHeld(RoleManager.ROLE_HOME) }.getOrDefault(false)
     } else {
         // Below 29 there is no HOME role; step 1 is "HOME resolves to us".
-        competing == null
+        !resolvesElsewhere
+    }
+    val homeKey = homeKeyStepStatus(context, roleHeld, resolvedPkg)
+    // While the service step applies nobody is named as competing: no one is told to disable a system component.
+    val competing = if (!resolvesElsewhere || homeKey != null) {
+        null
+    } else {
+        val label = runCatching { resolved.loadLabel(pm).toString() }.getOrDefault(resolvedPkg)
+        CompetingHome(resolvedPkg!!, label)
     }
     return DefaultHomeStatus(roleHeld = roleHeld, competing = competing, homeKey = homeKey)
 }

@@ -127,6 +127,13 @@ internal const val SETTINGS_KEY_SHOW_REORDER_ICON = "show_reorder_icon"
 internal const val SETTINGS_KEY_NAVIGATION_SOUND = "navigation_sound"
 internal const val SETTINGS_KEY_NAVIGATION_SOUND_CHOICE = "navigation_sound_choice"
 internal const val SETTINGS_KEY_NAVIGATION_SOUND_VOLUME = "navigation_sound_volume"
+internal const val SETTINGS_KEY_CORNER_RADIUS_DP = "corner_radius_dp"
+
+/** Corner rounding of the home grid squares, in dp. 0 is square. */
+internal const val CORNER_RADIUS_DP_MIN = 0
+internal const val CORNER_RADIUS_DP_MAX = 16
+internal const val CORNER_RADIUS_DP_STEP = 2
+internal const val CORNER_RADIUS_DP_DEFAULT = 0
 
 /** SharedPreferences file and keys of the VPN switch. */
 internal const val VPN_PREFS_NAME = "launcher_vpn"

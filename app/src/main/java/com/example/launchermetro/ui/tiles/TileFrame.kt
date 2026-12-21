@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -60,7 +62,7 @@ private class TileAnchor {
 }
 
 /**
- * Flat square frame shared by app and folder tiles: background, focus scale, focus or move outline,
+ * Flat frame shared by all tiles, with the corners of [LocalTileCorner]: background, focus scale, focus or move outline,
  * focus requester, and click and long-press handling. [content] is drawn on top, inside the tile.
  * Scale and the grid's [TileEffects] are read in the layer phase, not composition, so animation and scroll
  * frames skip recomposition.
@@ -95,6 +97,8 @@ internal fun TileFrame(
     val effects = LocalTileEffects.current
     val longClick: () -> Unit = remember(onLongClick, anchor) { { onLongClick(anchor.windowBounds()) } }
     var focused by remember { mutableStateOf(false) }
+    val corner = LocalTileCorner.current
+    val clip = remember(corner) { tileClipFor(corner) }
     val targetScale = when {
         moving -> TILE_MOVING_SCALE
         focused -> TILE_FOCUS_SCALE
@@ -152,7 +156,14 @@ internal fun TileFrame(
             // is null and this is a plain background.
             .drawWithContent {
                 val frame = effects?.frame(size)
-                if (frame == null) {
+                if (clip != null) {
+                    // Rounded: background and content are both clipped to the frame, or to the tile at rest.
+                    val area = frame ?: size
+                    clipPath(clip.pathFor(area, corner.toPx())) {
+                        drawTileBackground(backgroundBrush, background, area)
+                        this@drawWithContent.drawContent()
+                    }
+                } else if (frame == null) {
                     drawTileBackground(backgroundBrush, background, size)
                     drawContent()
                 } else {
@@ -172,11 +183,12 @@ internal fun TileFrame(
                 val color = colors.focusBorder.copy(alpha = alpha)
                 val innerWidth = ceil((if (moving) TILE_MOVING_INNER_WIDTH else TILE_FOCUS_INNER_WIDTH).toPx())
                 val innerColor = if (moving) TILE_MOVING_INNER_COLOR else TILE_FOCUS_INNER_COLOR
+                val radius = corner.toPx()
                 onDrawWithContent {
                     drawContent()
                     if (moving || focused) {
                         // The selection follows the frame while the tile changes size.
-                        drawSelection(effects?.frame(size) ?: size, width, color, innerWidth, innerColor)
+                        drawSelection(effects?.frame(size) ?: size, width, color, innerWidth, innerColor, radius)
                     }
                 }
             },
@@ -241,29 +253,38 @@ internal fun BoxScope.TileLabel(text: String, color: Color) {
     )
 }
 
-/** The tile's flat background, or its gradient when [brush] is set. Square: it fills the rectangle. */
+/** The tile's flat background, or its gradient when [brush] is set. It fills the rectangle; the caller clips it. */
 private fun DrawScope.drawTileBackground(brush: Brush?, color: Color, area: Size) {
     if (brush != null) drawRect(brush, size = area) else drawRect(color, size = area)
 }
 
 /**
- * Selection of a tile or slot: two flat square lines inside [area], the light one outside ([outerWidth], [outer]) and
+ * Selection of a tile or slot: two flat lines inside [area], the light one outside ([outerWidth], [outer]) and
  * a dark one right inside it ([innerWidth], [inner]), so it shows on white and on dark. Both strokes stay inside the area.
+ * With a corner [radius] both follow it, concentric with the tile's own corner; at 0 they are square.
  */
-internal fun DrawScope.drawSelection(area: Size, outerWidth: Float, outer: Color, innerWidth: Float, inner: Color) {
-    drawRect(
-        outer,
-        topLeft = Offset(outerWidth / 2f, outerWidth / 2f),
-        size = Size(area.width - outerWidth, area.height - outerWidth),
-        style = Stroke(outerWidth),
-    )
-    val inset = outerWidth + innerWidth / 2f
-    drawRect(
-        inner,
-        topLeft = Offset(inset, inset),
-        size = Size(area.width - 2f * inset, area.height - 2f * inset),
-        style = Stroke(innerWidth),
-    )
+internal fun DrawScope.drawSelection(
+    area: Size,
+    outerWidth: Float,
+    outer: Color,
+    innerWidth: Float,
+    inner: Color,
+    radius: Float = 0f,
+) {
+    drawFrameLine(outer, outerWidth / 2f, area, outerWidth, radius)
+    drawFrameLine(inner, outerWidth + innerWidth / 2f, area, innerWidth, radius)
+}
+
+/** One line of [drawSelection], its center [inset] from the edges of [area]. */
+private fun DrawScope.drawFrameLine(color: Color, inset: Float, area: Size, width: Float, radius: Float) {
+    val topLeft = Offset(inset, inset)
+    val size = Size(area.width - 2f * inset, area.height - 2f * inset)
+    val rounded = (radius - inset).coerceAtLeast(0f)
+    if (rounded > 0f) {
+        drawRoundRect(color, topLeft = topLeft, size = size, cornerRadius = CornerRadius(rounded), style = Stroke(width))
+    } else {
+        drawRect(color, topLeft = topLeft, size = size, style = Stroke(width))
+    }
 }
 
 /** [TileFrame.onClick] for tiles that use onClickBounds instead. */

@@ -153,11 +153,11 @@
     <string name="setup_competing_adb">Nessun pulsante Disattiva? Da un computer: %1$s</string>
     <string name="setup_all_done">Tutto pronto</string>
     <string name="home_service_label">Metro Launcher TV: tasto Home</string>
-    <string name="home_service_description">Rileva il tasto Home, e l\'apertura della schermata Home di Google, per mostrare al suo posto Metro Launcher TV. Può anche aprire il pannello rapido di Google. Non legge lo schermo e non salva né condivide dati.</string>
+    <string name="home_service_description">Rileva il tasto Home, e l\'apertura della schermata Home originale della TV, per mostrare al suo posto Metro Launcher TV. Può anche aprire il pannello rapido di Google. Non legge lo schermo e non salva né condivide dati.</string>
     <string name="setup_home_key_title">Tasto Home</string>
     <string name="setup_home_key_text">Un\'altra schermata Home ha la priorità su questa TV. Attiva il servizio perché il tasto Home apra questo launcher.</string>
     <string name="home_key_consent_title">Usare il servizio di accessibilità?</string>
-    <string name="home_key_consent_text">Metro Launcher TV usa l\'API AccessibilityService di Android per rilevare la pressione del tasto Home e l\'apertura della schermata Home di Google.\n\nServe solo ad aprire questo launcher e il pannello rapido di Google, che si apre tenendo premuto Home, dall\'icona Impostazioni TV o da \"Impostazioni dispositivo\" nel menu. Gli altri tasti passano senza modifiche e vengono ignorati.\n\nNulla viene raccolto, salvato o condiviso. È facoltativo e puoi disattivarlo in qualsiasi momento nelle impostazioni di accessibilità.</string>
+    <string name="home_key_consent_text">Metro Launcher TV usa l\'API AccessibilityService di Android per rilevare la pressione del tasto Home e l\'apertura della schermata Home originale della TV.\n\nServe solo ad aprire questo launcher e il pannello rapido di Google, che si apre tenendo premuto Home, dall\'icona Impostazioni TV o da \"Impostazioni dispositivo\" nel menu. Gli altri tasti passano senza modifiche e vengono ignorati.\n\nNulla viene raccolto, salvato o condiviso. È facoltativo e puoi disattivarlo in qualsiasi momento nelle impostazioni di accessibilità.</string>
     <string name="home_key_consent_accept">Accetta e apri impostazioni</string>
     <string name="home_key_consent_decline">Non ora</string>
     <string name="cd_setup_pending">Configurazione, passaggi mancanti</string>
@@ -185,4 +185,7 @@
     <string name="menu_device_settings">Impostazioni dispositivo</string>
     <string name="language_auto">Automatico</string>
     <string name="language_system_settings">Lingua di sistema</string>
+    <string name="menu_corners">Angoli</string>
+    <string name="corners_square">Quadrati</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

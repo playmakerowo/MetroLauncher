@@ -81,6 +81,7 @@ internal fun SlotNode(slot: SlotCell, description: String, grid: GridContent, sl
         onDispose { grid.focusReport.onTileGone(key) }
     }
     val borderColor = grid.colors.focusBorder
+    val corner = LocalTileCorner.current
     Box(
         modifier = Modifier
         .size(grid.cell)
@@ -109,6 +110,7 @@ internal fun SlotNode(slot: SlotCell, description: String, grid: GridContent, sl
                     outer = borderColor,
                     innerWidth = ceil(TILE_FOCUS_INNER_WIDTH.toPx()),
                     inner = TILE_FOCUS_INNER_COLOR,
+                    radius = corner.toPx(),
                 )
                 val arm = size.minDimension * SLOT_PLUS_FRACTION
                 val thickness = SLOT_PLUS_WIDTH.toPx()

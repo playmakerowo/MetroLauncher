@@ -149,11 +149,11 @@
     <string name="setup_competing_adb">Không có nút Tắt? Từ máy tính: %1$s</string>
     <string name="setup_all_done">Đã xong</string>
     <string name="home_service_label">Metro Launcher TV: nút Trang chủ</string>
-    <string name="home_service_description">Phát hiện nút Trang chủ và thời điểm màn hình chính của Google mở ra để hiển thị Metro Launcher TV thay thế. Cũng có thể mở bảng điều khiển nhanh của Google. Không đọc màn hình, không lưu trữ hay chia sẻ dữ liệu.</string>
+    <string name="home_service_description">Phát hiện nút Trang chủ và thời điểm màn hình chính gốc của TV mở ra để hiển thị Metro Launcher TV thay thế. Cũng có thể mở bảng điều khiển nhanh của Google. Không đọc màn hình, không lưu trữ hay chia sẻ dữ liệu.</string>
     <string name="setup_home_key_title">Nút Trang chủ</string>
     <string name="setup_home_key_text">Một màn hình chính khác được ưu tiên trên TV này. Bật dịch vụ để nút Trang chủ mở trình khởi chạy này.</string>
     <string name="home_key_consent_title">Dùng dịch vụ hỗ trợ tiếp cận?</string>
-    <string name="home_key_consent_text">Metro Launcher TV dùng AccessibilityService API của Android để phát hiện khi bạn nhấn nút Trang chủ và khi màn hình chính của Google mở ra.\n\nDịch vụ chỉ dùng để mở trình khởi chạy này và bảng điều khiển nhanh của Google, mở bằng cách nhấn giữ nút Trang chủ, từ biểu tượng Cài đặt TV hoặc từ \"Cài đặt thiết bị\" trong menu. Các phím khác vẫn hoạt động bình thường và được bỏ qua.\n\nKhông có gì được thu thập, lưu trữ hay chia sẻ. Đây là tùy chọn và bạn có thể tắt bất cứ lúc nào trong cài đặt hỗ trợ tiếp cận.</string>
+    <string name="home_key_consent_text">Metro Launcher TV dùng AccessibilityService API của Android để phát hiện khi bạn nhấn nút Trang chủ và khi màn hình chính gốc của TV mở ra.\n\nDịch vụ chỉ dùng để mở trình khởi chạy này và bảng điều khiển nhanh của Google, mở bằng cách nhấn giữ nút Trang chủ, từ biểu tượng Cài đặt TV hoặc từ \"Cài đặt thiết bị\" trong menu. Các phím khác vẫn hoạt động bình thường và được bỏ qua.\n\nKhông có gì được thu thập, lưu trữ hay chia sẻ. Đây là tùy chọn và bạn có thể tắt bất cứ lúc nào trong cài đặt hỗ trợ tiếp cận.</string>
     <string name="home_key_consent_accept">Đồng ý và mở cài đặt</string>
     <string name="home_key_consent_decline">Để sau</string>
     <string name="cd_setup_pending">Thiết lập, còn bước chưa xong</string>
@@ -181,4 +181,7 @@
     <string name="menu_device_settings">Cài đặt thiết bị</string>
     <string name="language_auto">Tự động</string>
     <string name="language_system_settings">Ngôn ngữ hệ thống</string>
+    <string name="menu_corners">Góc</string>
+    <string name="corners_square">Vuông</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

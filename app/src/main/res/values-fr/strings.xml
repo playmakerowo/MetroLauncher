@@ -153,11 +153,11 @@
     <string name="setup_competing_adb">Pas de bouton Désactiver ? Depuis un ordinateur : %1$s</string>
     <string name="setup_all_done">Tout est prêt</string>
     <string name="home_service_label">Metro Launcher TV : bouton Accueil</string>
-    <string name="home_service_description">Détecte le bouton Accueil, et l\'ouverture de l\'écran d\'accueil de Google, pour afficher Metro Launcher TV à la place. Peut aussi ouvrir le panneau rapide de Google. Ne lit pas l\'écran, n\'enregistre et ne partage aucune donnée.</string>
+    <string name="home_service_description">Détecte le bouton Accueil, et l\'ouverture de l\'écran d\'accueil d\'origine de la TV, pour afficher Metro Launcher TV à la place. Peut aussi ouvrir le panneau rapide de Google. Ne lit pas l\'écran, n\'enregistre et ne partage aucune donnée.</string>
     <string name="setup_home_key_title">Bouton Accueil</string>
     <string name="setup_home_key_text">Un autre écran d\'accueil est prioritaire sur cette TV. Activez le service pour que le bouton Accueil ouvre ce launcher.</string>
     <string name="home_key_consent_title">Utiliser le service d\'accessibilité ?</string>
-    <string name="home_key_consent_text">Metro Launcher TV utilise l\'API AccessibilityService d\'Android pour détecter les appuis sur le bouton Accueil et l\'ouverture de l\'écran d\'accueil de Google.\n\nElle sert uniquement à ouvrir ce launcher et le panneau rapide de Google, qui s\'ouvre par un appui long sur Accueil, depuis l\'icône Réglages de la TV ou depuis « Réglages de l\'appareil » dans le menu. Les autres touches fonctionnent normalement et sont ignorées.\n\nRien n\'est collecté, enregistré ni partagé. C\'est facultatif, et vous pouvez le désactiver à tout moment dans les réglages d\'accessibilité.</string>
+    <string name="home_key_consent_text">Metro Launcher TV utilise l\'API AccessibilityService d\'Android pour détecter les appuis sur le bouton Accueil et l\'ouverture de l\'écran d\'accueil d\'origine de la TV.\n\nElle sert uniquement à ouvrir ce launcher et le panneau rapide de Google, qui s\'ouvre par un appui long sur Accueil, depuis l\'icône Réglages de la TV ou depuis « Réglages de l\'appareil » dans le menu. Les autres touches fonctionnent normalement et sont ignorées.\n\nRien n\'est collecté, enregistré ni partagé. C\'est facultatif, et vous pouvez le désactiver à tout moment dans les réglages d\'accessibilité.</string>
     <string name="home_key_consent_accept">Accepter et ouvrir les réglages</string>
     <string name="home_key_consent_decline">Pas maintenant</string>
     <string name="cd_setup_pending">Configuration, étapes restantes</string>
@@ -185,4 +185,7 @@
     <string name="menu_device_settings">Réglages de l\'appareil</string>
     <string name="language_auto">Automatique</string>
     <string name="language_system_settings">Langue du système</string>
+    <string name="menu_corners">Coins</string>
+    <string name="corners_square">Carrés</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

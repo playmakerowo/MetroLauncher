@@ -151,11 +151,11 @@
     <string name="setup_competing_adb">Keine Schaltfläche Deaktivieren? Von einem Computer: %1$s</string>
     <string name="setup_all_done">Alles bereit</string>
     <string name="home_service_label">Metro Launcher TV: Home-Taste</string>
-    <string name="home_service_description">Erkennt die Home-Taste und das Öffnen des Google-Startbildschirms, um stattdessen Metro Launcher TV anzuzeigen. Kann auch das Schnellmenü von Google öffnen. Liest nicht den Bildschirm und speichert oder teilt keine Daten.</string>
+    <string name="home_service_description">Erkennt die Home-Taste und das Öffnen des ursprünglichen TV-Startbildschirms, um stattdessen Metro Launcher TV anzuzeigen. Kann auch das Schnellmenü von Google öffnen. Liest nicht den Bildschirm und speichert oder teilt keine Daten.</string>
     <string name="setup_home_key_title">Home-Taste</string>
     <string name="setup_home_key_text">Ein anderer Startbildschirm hat auf diesem TV Vorrang. Aktiviere den Dienst, damit die Home-Taste diesen Launcher öffnet.</string>
     <string name="home_key_consent_title">Bedienungshilfe verwenden?</string>
-    <string name="home_key_consent_text">Metro Launcher TV nutzt die AccessibilityService API von Android, um das Drücken der Home-Taste und das Öffnen des Google-Startbildschirms zu erkennen.\n\nSie dient nur dazu, diesen Launcher und das Schnellmenü von Google zu öffnen, das sich durch langes Drücken der Home-Taste, über das Symbol „TV-Einstellungen“ oder über „Geräteeinstellungen“ im Menü öffnet. Andere Tasten werden unverändert weitergegeben und ignoriert.\n\nEs wird nichts erfasst, gespeichert oder geteilt. Die Nutzung ist freiwillig und lässt sich jederzeit in den Einstellungen für Bedienungshilfen deaktivieren.</string>
+    <string name="home_key_consent_text">Metro Launcher TV nutzt die AccessibilityService API von Android, um das Drücken der Home-Taste und das Öffnen des ursprünglichen TV-Startbildschirms zu erkennen.\n\nSie dient nur dazu, diesen Launcher und das Schnellmenü von Google zu öffnen, das sich durch langes Drücken der Home-Taste, über das Symbol „TV-Einstellungen“ oder über „Geräteeinstellungen“ im Menü öffnet. Andere Tasten werden unverändert weitergegeben und ignoriert.\n\nEs wird nichts erfasst, gespeichert oder geteilt. Die Nutzung ist freiwillig und lässt sich jederzeit in den Einstellungen für Bedienungshilfen deaktivieren.</string>
     <string name="home_key_consent_accept">Zustimmen und Einstellungen öffnen</string>
     <string name="home_key_consent_decline">Nicht jetzt</string>
     <string name="cd_setup_pending">Einrichtung, Schritte offen</string>
@@ -183,4 +183,7 @@
     <string name="menu_device_settings">Geräteeinstellungen</string>
     <string name="language_auto">Automatisch</string>
     <string name="language_system_settings">Spracheinstellungen des Systems</string>
+    <string name="menu_corners">Ecken</string>
+    <string name="corners_square">Eckig</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

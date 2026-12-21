@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import com.example.launchermetro.data.AppItem
@@ -139,6 +140,7 @@ private val NoSystemStats: Flow<SystemStats> = emptyFlow()
  * as for a long press. BACK, a second finger or leaving the mode put the tile back. A quick swipe scrolls, and a tap is a
  * click. The grid does not scroll by itself after a drag until focus is restored with [restoreFocusSignal].
  *
+ * @param cornerRadiusDp Corner radius of tiles, widgets, slots and their outlines. 0 is square.
  * @param sections Sections in display order, empty ones included (they are skipped). The "more apps"
  * tile is drawn only in the section whose pins hold it, else in the last non-empty one, after its other tiles.
  * @param onAppClick Called with the packageName of an app tile on click.
@@ -231,6 +233,7 @@ fun MetroTileGrid(
     cellsPerColumn: Int = DEFAULT_CELLS_PER_COLUMN,
     modifier: Modifier = Modifier,
     colors: TileColors = DefaultTileColors,
+    cornerRadiusDp: Int = 0,
 ) {
     val cells = cellsPerColumn.coerceIn(MIN_CELLS_PER_COLUMN, MAX_CELLS_PER_COLUMN)
     // Groups one viewport ahead and one behind are composed and measured in idle time (not in a frame), so the
@@ -504,148 +507,150 @@ fun MetroTileGrid(
         { key, bounds -> if (!drag.ownsTouch) onLongPressSelect(key, bounds) }
     }
     val touchDrag = if (editing && onTouchDrop != null) Modifier.tileDrag(drag) else Modifier
-    BoxWithConstraints(modifier = modifier.fillMaxSize().then(touchDrag)) {
-        val cell = cellSizeFor(maxHeight, cells)
-        val density = LocalDensity.current
-        val metrics = remember(cell, cells, density) {
-            gridMetrics(cell, cells, density)
-        }
-        SideEffect { memory.maxHeight = maxHeight }
-        // Another one only in the first pass, or when the height changed: the one above could not know this height.
-        val placed = geometry?.takeIf { it.metrics == metrics } ?: rememberGridGeometry(sectionGroups, cell, cells)
-        // Always told, also when a height that changed comes back: the scroller must not keep the other layout. The one it
-        // has already changes nothing.
-        remember(placed) { scroller.onLayout(placed, anchorKey = movingKey ?: focusReport.packageName) }
-        // Built here, in the composition that lays out the new places, so no frame shows a tile jump.
-        val motionTracker = remember { TileMotionTracker() }
-        val motion = remember(motionTracker, placed, moveAnimations, modeKey != null) {
-            if (moveAnimations) {
-                motionTracker.update(placed, moving = modeKey != null, shift = scrollShift)
+    CompositionLocalProvider(LocalTileCorner provides cornerRadiusDp.dp) {
+        BoxWithConstraints(modifier = modifier.fillMaxSize().then(touchDrag)) {
+            val cell = cellSizeFor(maxHeight, cells)
+            val density = LocalDensity.current
+            val metrics = remember(cell, cells, density) {
+                gridMetrics(cell, cells, density)
+            }
+            SideEffect { memory.maxHeight = maxHeight }
+            // Another one only in the first pass, or when the height changed: the one above could not know this height.
+            val placed = geometry?.takeIf { it.metrics == metrics } ?: rememberGridGeometry(sectionGroups, cell, cells)
+            // Always told, also when a height that changed comes back: the scroller must not keep the other layout. The one it
+            // has already changes nothing.
+            remember(placed) { scroller.onLayout(placed, anchorKey = movingKey ?: focusReport.packageName) }
+            // Built here, in the composition that lays out the new places, so no frame shows a tile jump.
+            val motionTracker = remember { TileMotionTracker() }
+            val motion = remember(motionTracker, placed, moveAnimations, modeKey != null) {
+                if (moveAnimations) {
+                    motionTracker.update(placed, moving = modeKey != null, shift = scrollShift)
+                } else {
+                    motionTracker.clear()
+                    null
+                }
+            }
+            if (motion != null) LaunchedEffect(motion) { motion.run() }
+            // A layout change shows or hides tiles at once, except during a move slide, where they fade as they slide.
+            val edge = if (tileAnimations) {
+                rememberTileEdge(listState, sectionGroups, metrics, movingKey = movingKey, editing = editing, atOnce = motion == null)
             } else {
-                motionTracker.clear()
                 null
             }
-        }
-        if (motion != null) LaunchedEffect(motion) { motion.run() }
-        // A layout change shows or hides tiles at once, except during a move slide, where they fade as they slide.
-        val edge = if (tileAnimations) {
-            rememberTileEdge(listState, sectionGroups, metrics, movingKey = movingKey, editing = editing, atOnce = motion == null)
-        } else {
-            null
-        }
-        SideEffect {
-            drag.edge = edge
-            edge?.droppedKey = drag.viewKey
-        }
-        val motions = if (moveAnimations) motionTracker else null
-        val content = remember(
-            cell, colors, requesters, focusReport, edge, motions, entrance, slotsFocusable, onSlotSelect, onSlotLanded, weather, forecast, systemStats, onAppClick,
-            onFolderClick, longPress, onFocused, onClockClick, onMoreAppsClick, onWeeklyWeatherClick,
-            onSystemClick, onWallpapersClick, networkProvider, recentsProvider, onNetworkClick, onRecentAppsClick,
-            onSimpleClockClick, onCalendarClick,
-        ) {
-            GridContent(
-                cell = cell,
-                colors = colors,
-                requesters = requesters,
-                focusReport = focusReport,
-                edge = edge,
-                motions = motions,
-                entrance = entrance,
-                weather = weather,
-                forecast = forecast,
-                systemStats = systemStats,
-                onAppClick = onAppClick,
-                onFolderClick = onFolderClick,
-                onLongPressSelect = longPress,
-                slotsFocusable = slotsFocusable,
-                onSlotSelect = onSlotSelect,
-                onSlotFocused = onSlotLanded,
-                onTileFocused = onFocused,
-                onClockClick = onClockClick,
-                onMoreAppsClick = onMoreAppsClick,
-                onWeeklyWeatherClick = onWeeklyWeatherClick,
-                onSystemClick = onSystemClick,
-                onWallpapersClick = onWallpapersClick,
-                networkState = networkProvider,
-                recentApps = recentsProvider,
-                onNetworkClick = onNetworkClick,
-                onRecentAppsClick = onRecentAppsClick,
-                onSimpleClockClick = onSimpleClockClick,
-                onCalendarClick = onCalendarClick,
-            )
-        }
-        // Under the row: what it no longer draws, while that fades or slides away.
-        if (motion != null) {
-            RemovedTiles(motion, scroller, content) { key ->
-                backgrounds[key] ?: memory.previousBackgrounds[key] ?: TILE_ACCENT_CYCLE.first()
+            SideEffect {
+                drag.edge = edge
+                edge?.droppedKey = drag.viewKey
             }
-        }
-        CompositionLocalProvider(LocalBringIntoViewSpec provides NoBringIntoView) {
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onFocusChanged {
-                        if (!it.hasFocus) {
-                            focusReport.focusedKey = null
-                            onHeldFocusLost()
-                        }
-                    }
-                    // Before the tiles, so it runs even when the target is not composed yet.
-                    .onPreviewKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyDown) {
-                            entrance?.finish()
-                            touch.used = false
-                        }
-                        if (event.type != KeyEventType.KeyDown || !latestFocusEnabled) return@onPreviewKeyEvent false
-                        // A held tile is moved with the D-pad by the caller: leave those keys alone.
-                        if (latestMoving != null && (event.key == Key.DirectionUp || event.key == Key.DirectionDown)) {
-                            return@onPreviewKeyEvent false
-                        }
-                        val targets = when (event.key) {
-                            Key.DirectionRight -> latestLinks.right
-                            Key.DirectionLeft -> latestLinks.left
-                            Key.DirectionUp -> latestLinks.up
-                            Key.DirectionDown -> latestLinks.down
-                            else -> return@onPreviewKeyEvent false
-                        }
-                        val handled = hop.step(targets, focusReport, listState, scroller, requesters, scope)
-                        // With no lower tile, DOWN stays in the grid. UP with no target goes on to the top bar;
-                        // LEFT and RIGHT at the outer edges keep their default behavior.
-                        handled || (event.key == Key.DirectionDown && latestMoving == null && focusReport.focusedKey != null)
-                    },
-                state = listState,
-                contentPadding = GRID_CONTENT_PADDING,
-                horizontalArrangement = GRID_ROW_ARRANGEMENT,
+            val motions = if (moveAnimations) motionTracker else null
+            val content = remember(
+                cell, colors, requesters, focusReport, edge, motions, entrance, slotsFocusable, onSlotSelect, onSlotLanded, weather, forecast, systemStats, onAppClick,
+                onFolderClick, longPress, onFocused, onClockClick, onMoreAppsClick, onWeeklyWeatherClick,
+                onSystemClick, onWallpapersClick, networkProvider, recentsProvider, onNetworkClick, onRecentAppsClick,
+                onSimpleClockClick, onCalendarClick,
             ) {
-                // The keys follow the tiles of a group when it only shifts (see SectionPacker), so its tiles are kept.
-                itemsIndexed(
-                    items = sectionGroups,
-                    key = { _, sectionGroup -> sectionGroup.key },
-                    contentType = { _, _ -> GROUP_CONTENT_TYPE },
-                ) { index, sectionGroup ->
-                    // True only while the group is in the visible items; cache-window groups read false.
-                    val visible by remember(listState, sectionGroup.key) {
-                        derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == sectionGroup.key } }
-                    }
-                    CompositionLocalProvider(LocalTileVisible provides visible) {
-                        // Only what this group draws, not its place in the grid, so a step elsewhere skips it.
-                        TileGroupItem(
-                            group = sectionGroup.group,
-                            sectionId = sectionGroup.sectionId,
-                            title = sectionGroup.title,
-                            endsSection = sectionGroup.endsSection,
-                            extraWidth = placed.extraWidth(index),
-                            movingKey = movingPackage?.takeIf { key -> drag.heldKey == null && sectionGroup.group.columns.any { it.holds(key) } },
-                            hiddenKey = drag.tile?.key?.takeIf { key -> sectionGroup.group.columns.any { it.holds(key) } },
-                            backgrounds = backgrounds,
-                            grid = content,
-                        )
+                GridContent(
+                    cell = cell,
+                    colors = colors,
+                    requesters = requesters,
+                    focusReport = focusReport,
+                    edge = edge,
+                    motions = motions,
+                    entrance = entrance,
+                    weather = weather,
+                    forecast = forecast,
+                    systemStats = systemStats,
+                    onAppClick = onAppClick,
+                    onFolderClick = onFolderClick,
+                    onLongPressSelect = longPress,
+                    slotsFocusable = slotsFocusable,
+                    onSlotSelect = onSlotSelect,
+                    onSlotFocused = onSlotLanded,
+                    onTileFocused = onFocused,
+                    onClockClick = onClockClick,
+                    onMoreAppsClick = onMoreAppsClick,
+                    onWeeklyWeatherClick = onWeeklyWeatherClick,
+                    onSystemClick = onSystemClick,
+                    onWallpapersClick = onWallpapersClick,
+                    networkState = networkProvider,
+                    recentApps = recentsProvider,
+                    onNetworkClick = onNetworkClick,
+                    onRecentAppsClick = onRecentAppsClick,
+                    onSimpleClockClick = onSimpleClockClick,
+                    onCalendarClick = onCalendarClick,
+                )
+            }
+            // Under the row: what it no longer draws, while that fades or slides away.
+            if (motion != null) {
+                RemovedTiles(motion, scroller, content) { key ->
+                    backgrounds[key] ?: memory.previousBackgrounds[key] ?: TILE_ACCENT_CYCLE.first()
+                }
+            }
+            CompositionLocalProvider(LocalBringIntoViewSpec provides NoBringIntoView) {
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .onFocusChanged {
+                            if (!it.hasFocus) {
+                                focusReport.focusedKey = null
+                                onHeldFocusLost()
+                            }
+                        }
+                        // Before the tiles, so it runs even when the target is not composed yet.
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown) {
+                                entrance?.finish()
+                                touch.used = false
+                            }
+                            if (event.type != KeyEventType.KeyDown || !latestFocusEnabled) return@onPreviewKeyEvent false
+                            // A held tile is moved with the D-pad by the caller: leave those keys alone.
+                            if (latestMoving != null && (event.key == Key.DirectionUp || event.key == Key.DirectionDown)) {
+                                return@onPreviewKeyEvent false
+                            }
+                            val targets = when (event.key) {
+                                Key.DirectionRight -> latestLinks.right
+                                Key.DirectionLeft -> latestLinks.left
+                                Key.DirectionUp -> latestLinks.up
+                                Key.DirectionDown -> latestLinks.down
+                                else -> return@onPreviewKeyEvent false
+                            }
+                            val handled = hop.step(targets, focusReport, listState, scroller, requesters, scope)
+                            // With no lower tile, DOWN stays in the grid. UP with no target goes on to the top bar;
+                            // LEFT and RIGHT at the outer edges keep their default behavior.
+                            handled || (event.key == Key.DirectionDown && latestMoving == null && focusReport.focusedKey != null)
+                        },
+                    state = listState,
+                    contentPadding = GRID_CONTENT_PADDING,
+                    horizontalArrangement = GRID_ROW_ARRANGEMENT,
+                ) {
+                    // The keys follow the tiles of a group when it only shifts (see SectionPacker), so its tiles are kept.
+                    itemsIndexed(
+                        items = sectionGroups,
+                        key = { _, sectionGroup -> sectionGroup.key },
+                        contentType = { _, _ -> GROUP_CONTENT_TYPE },
+                    ) { index, sectionGroup ->
+                        // True only while the group is in the visible items; cache-window groups read false.
+                        val visible by remember(listState, sectionGroup.key) {
+                            derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == sectionGroup.key } }
+                        }
+                        CompositionLocalProvider(LocalTileVisible provides visible) {
+                            // Only what this group draws, not its place in the grid, so a step elsewhere skips it.
+                            TileGroupItem(
+                                group = sectionGroup.group,
+                                sectionId = sectionGroup.sectionId,
+                                title = sectionGroup.title,
+                                endsSection = sectionGroup.endsSection,
+                                extraWidth = placed.extraWidth(index),
+                                movingKey = movingPackage?.takeIf { key -> drag.heldKey == null && sectionGroup.group.columns.any { it.holds(key) } },
+                                hiddenKey = drag.tile?.key?.takeIf { key -> sectionGroup.group.columns.any { it.holds(key) } },
+                                backgrounds = backgrounds,
+                                grid = content,
+                            )
+                        }
                     }
                 }
             }
+            DraggedTileLayer(drag, content) { key -> backgrounds[key] ?: TILE_ACCENT_CYCLE.first() }
         }
-        DraggedTileLayer(drag, content) { key -> backgrounds[key] ?: TILE_ACCENT_CYCLE.first() }
     }
 }
 

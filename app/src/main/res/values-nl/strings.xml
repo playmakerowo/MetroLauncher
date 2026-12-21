@@ -151,11 +151,11 @@
     <string name="setup_competing_adb">Geen knop Uitschakelen? Vanaf een computer: %1$s</string>
     <string name="setup_all_done">Alles klaar</string>
     <string name="home_service_label">Metro Launcher TV: Home-knop</string>
-    <string name="home_service_description">Detecteert de Home-knop, en wanneer het startscherm van Google opent, om in plaats daarvan Metro Launcher TV te tonen. Kan ook het snelle paneel van Google openen. Leest het scherm niet en bewaart of deelt geen gegevens.</string>
+    <string name="home_service_description">Detecteert de Home-knop, en wanneer het oorspronkelijke startscherm van de tv opent, om in plaats daarvan Metro Launcher TV te tonen. Kan ook het snelle paneel van Google openen. Leest het scherm niet en bewaart of deelt geen gegevens.</string>
     <string name="setup_home_key_title">Home-knop</string>
     <string name="setup_home_key_text">Een ander startscherm heeft voorrang op deze tv. Zet de service aan zodat de Home-knop deze launcher opent.</string>
     <string name="home_key_consent_title">Toegankelijkheidsservice gebruiken?</string>
-    <string name="home_key_consent_text">Metro Launcher TV gebruikt de AccessibilityService API van Android om te detecteren wanneer je op de Home-knop drukt en wanneer het startscherm van Google opent.\n\nDit wordt alleen gebruikt om deze launcher en het snelle paneel van Google te openen. Dat paneel open je door Home ingedrukt te houden, via het pictogram Tv-instellingen of via \"Apparaatinstellingen\" in het menu. Andere knoppen werken gewoon en worden genegeerd.\n\nEr wordt niets verzameld, bewaard of gedeeld. Het is optioneel en je kunt het altijd uitzetten in de toegankelijkheidsinstellingen.</string>
+    <string name="home_key_consent_text">Metro Launcher TV gebruikt de AccessibilityService API van Android om te detecteren wanneer je op de Home-knop drukt en wanneer het oorspronkelijke startscherm van de tv opent.\n\nDit wordt alleen gebruikt om deze launcher en het snelle paneel van Google te openen. Dat paneel open je door Home ingedrukt te houden, via het pictogram Tv-instellingen of via \"Apparaatinstellingen\" in het menu. Andere knoppen werken gewoon en worden genegeerd.\n\nEr wordt niets verzameld, bewaard of gedeeld. Het is optioneel en je kunt het altijd uitzetten in de toegankelijkheidsinstellingen.</string>
     <string name="home_key_consent_accept">Akkoord en instellingen openen</string>
     <string name="home_key_consent_decline">Niet nu</string>
     <string name="cd_setup_pending">Instellen, stappen open</string>
@@ -183,4 +183,7 @@
     <string name="menu_device_settings">Apparaatinstellingen</string>
     <string name="language_auto">Automatisch</string>
     <string name="language_system_settings">Systeemtaal</string>
+    <string name="menu_corners">Hoeken</string>
+    <string name="corners_square">Vierkant</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

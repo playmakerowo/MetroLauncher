@@ -149,11 +149,11 @@
     <string name="setup_competing_adb">ไม่มีปุ่มปิดใช้งาน? จากคอมพิวเตอร์: %1$s</string>
     <string name="setup_all_done">เรียบร้อยแล้ว</string>
     <string name="home_service_label">Metro Launcher TV: ปุ่มหน้าแรก</string>
-    <string name="home_service_description">ตรวจจับปุ่มหน้าแรกและการเปิดหน้าจอหลักของ Google เพื่อแสดง Metro Launcher TV แทน และเปิดแผงด่วนของ Google ได้ด้วย ไม่อ่านหน้าจอ ไม่จัดเก็บหรือแชร์ข้อมูลใดๆ</string>
+    <string name="home_service_description">ตรวจจับปุ่มหน้าแรกและการเปิดหน้าจอหลักเดิมของ TV เพื่อแสดง Metro Launcher TV แทน และเปิดแผงด่วนของ Google ได้ด้วย ไม่อ่านหน้าจอ ไม่จัดเก็บหรือแชร์ข้อมูลใดๆ</string>
     <string name="setup_home_key_title">ปุ่มหน้าแรก</string>
     <string name="setup_home_key_text">หน้าจอหลักอื่นมีลำดับความสำคัญสูงกว่าบนทีวีนี้ เปิดบริการเพื่อให้ปุ่มหน้าแรกเปิดตัวเรียกใช้นี้</string>
     <string name="home_key_consent_title">ใช้บริการการช่วยเหลือพิเศษไหม</string>
-    <string name="home_key_consent_text">Metro Launcher TV ใช้ AccessibilityService API ของ Android เพื่อตรวจจับการกดปุ่มหน้าแรกและการเปิดหน้าจอหลักของ Google\n\nใช้เพื่อเปิดตัวเรียกใช้นี้และแผงด่วนของ Google เท่านั้น ซึ่งแผงด่วนจะเปิดเมื่อกดปุ่มหน้าแรกค้างไว้ จากไอคอนการตั้งค่า TV หรือจาก \"การตั้งค่าอุปกรณ์\" ในเมนู ส่วนปุ่มอื่นทำงานตามปกติและแอปจะไม่สนใจ\n\nไม่มีการเก็บรวบรวม จัดเก็บ หรือแชร์ข้อมูลใดๆ บริการนี้ไม่บังคับ และคุณปิดได้ทุกเมื่อในการตั้งค่าการช่วยเหลือพิเศษ</string>
+    <string name="home_key_consent_text">Metro Launcher TV ใช้ AccessibilityService API ของ Android เพื่อตรวจจับการกดปุ่มหน้าแรกและการเปิดหน้าจอหลักเดิมของ TV\n\nใช้เพื่อเปิดตัวเรียกใช้นี้และแผงด่วนของ Google เท่านั้น ซึ่งแผงด่วนจะเปิดเมื่อกดปุ่มหน้าแรกค้างไว้ จากไอคอนการตั้งค่า TV หรือจาก \"การตั้งค่าอุปกรณ์\" ในเมนู ส่วนปุ่มอื่นทำงานตามปกติและแอปจะไม่สนใจ\n\nไม่มีการเก็บรวบรวม จัดเก็บ หรือแชร์ข้อมูลใดๆ บริการนี้ไม่บังคับ และคุณปิดได้ทุกเมื่อในการตั้งค่าการช่วยเหลือพิเศษ</string>
     <string name="home_key_consent_accept">ยอมรับและเปิดการตั้งค่า</string>
     <string name="home_key_consent_decline">ไว้ทีหลัง</string>
     <string name="cd_setup_pending">การตั้งค่าเริ่มต้น ยังมีขั้นตอนที่ค้าง</string>
@@ -181,4 +181,7 @@
     <string name="menu_device_settings">การตั้งค่าอุปกรณ์</string>
     <string name="language_auto">อัตโนมัติ</string>
     <string name="language_system_settings">ภาษาของระบบ</string>
+    <string name="menu_corners">มุม</string>
+    <string name="corners_square">สี่เหลี่ยม</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

@@ -68,4 +68,6 @@ data class LauncherSettings(
     val navigationSoundChoice: Int = DEFAULT_NAVIGATION_SOUND_CHOICE,
     /** Navigation sound volume in percent, [NAVIGATION_SOUND_VOLUME_MIN]..[NAVIGATION_SOUND_VOLUME_MAX] in steps of [NAVIGATION_SOUND_VOLUME_STEP]. */
     val navigationSoundVolume: Int = 50,
+    /** Corner rounding in dp, [CORNER_RADIUS_DP_MIN]..[CORNER_RADIUS_DP_MAX] in steps of [CORNER_RADIUS_DP_STEP]. */
+    val cornerRadiusDp: Int = CORNER_RADIUS_DP_DEFAULT,
 )

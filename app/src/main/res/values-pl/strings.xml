@@ -155,11 +155,11 @@
     <string name="setup_competing_adb">Brak przycisku Wyłącz? Z komputera: %1$s</string>
     <string name="setup_all_done">Gotowe</string>
     <string name="home_service_label">Metro Launcher TV: przycisk Ekran główny</string>
-    <string name="home_service_description">Wykrywa przycisk Ekran główny oraz otwarcie ekranu głównego Google, aby zamiast niego pokazać Metro Launcher TV. Może też otworzyć szybki panel Google. Nie odczytuje ekranu, nie zapisuje ani nie udostępnia danych.</string>
+    <string name="home_service_description">Wykrywa przycisk Ekran główny oraz otwarcie oryginalnego ekranu głównego telewizora, aby zamiast niego pokazać Metro Launcher TV. Może też otworzyć szybki panel Google. Nie odczytuje ekranu, nie zapisuje ani nie udostępnia danych.</string>
     <string name="setup_home_key_title">Przycisk Ekran główny</string>
     <string name="setup_home_key_text">Inny ekran główny ma pierwszeństwo na tym TV. Włącz usługę, aby przycisk Ekran główny otwierał ten launcher.</string>
     <string name="home_key_consent_title">Użyć usługi ułatwień dostępu?</string>
-    <string name="home_key_consent_text">Metro Launcher TV używa interfejsu AccessibilityService API systemu Android, aby wykrywać naciśnięcia przycisku Ekran główny i otwarcie ekranu głównego Google.\n\nSłuży to tylko do otwierania tego launchera i szybkiego panelu Google, który otwiera się po przytrzymaniu przycisku Ekran główny, za pomocą ikony Ustawienia TV lub opcji „Ustawienia urządzenia” w menu. Inne przyciski działają bez zmian i są ignorowane.\n\nNic nie jest zbierane, zapisywane ani udostępniane. To opcjonalne i możesz to w każdej chwili wyłączyć w ustawieniach ułatwień dostępu.</string>
+    <string name="home_key_consent_text">Metro Launcher TV używa interfejsu AccessibilityService API systemu Android, aby wykrywać naciśnięcia przycisku Ekran główny i otwarcie oryginalnego ekranu głównego telewizora.\n\nSłuży to tylko do otwierania tego launchera i szybkiego panelu Google, który otwiera się po przytrzymaniu przycisku Ekran główny, za pomocą ikony Ustawienia TV lub opcji „Ustawienia urządzenia” w menu. Inne przyciski działają bez zmian i są ignorowane.\n\nNic nie jest zbierane, zapisywane ani udostępniane. To opcjonalne i możesz to w każdej chwili wyłączyć w ustawieniach ułatwień dostępu.</string>
     <string name="home_key_consent_accept">Zgadzam się, otwórz ustawienia</string>
     <string name="home_key_consent_decline">Nie teraz</string>
     <string name="cd_setup_pending">Konfiguracja, brakujące kroki</string>
@@ -187,4 +187,7 @@
     <string name="menu_device_settings">Ustawienia urządzenia</string>
     <string name="language_auto">Automatyczny</string>
     <string name="language_system_settings">Język systemu</string>
+    <string name="menu_corners">Rogi</string>
+    <string name="corners_square">Kwadratowe</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

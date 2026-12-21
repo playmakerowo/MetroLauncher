@@ -149,11 +149,11 @@
     <string name="setup_competing_adb">「無効にする」ボタンがない場合は、パソコンから: %1$s</string>
     <string name="setup_all_done">設定完了</string>
     <string name="home_service_label">Metro Launcher TV: ホームボタン</string>
-    <string name="home_service_description">ホームボタンと、Google のホーム画面が開いたことを検出し、代わりに Metro Launcher TV を表示します。Google のクイックパネルを開くこともできます。画面の読み取りや、データの保存・共有は行いません。</string>
+    <string name="home_service_description">ホームボタンと、テレビ本来のホーム画面が開いたことを検出し、代わりに Metro Launcher TV を表示します。Google のクイックパネルを開くこともできます。画面の読み取りや、データの保存・共有は行いません。</string>
     <string name="setup_home_key_title">ホームボタン</string>
     <string name="setup_home_key_text">このテレビでは別のホーム画面が優先されています。サービスをオンにすると、ホームボタンでこのランチャーが開きます。</string>
     <string name="home_key_consent_title">ユーザー補助サービスを使用しますか？</string>
-    <string name="home_key_consent_text">Metro Launcher TV は、Android の AccessibilityService API を使用して、ホームボタンが押されたことと Google のホーム画面が開いたことを検出します。\n\nこのランチャーと Google のクイックパネルを開くためだけに使用します。クイックパネルは、ホームボタンの長押し、「TV の設定」アイコン、またはメニューの「デバイスの設定」から開きます。他のボタンは通常どおり動作し、無視されます。\n\n情報の収集、保存、共有は一切行いません。使用は任意で、ユーザー補助の設定からいつでもオフにできます。</string>
+    <string name="home_key_consent_text">Metro Launcher TV は、Android の AccessibilityService API を使用して、ホームボタンが押されたことと テレビ本来のホーム画面が開いたことを検出します。\n\nこのランチャーと Google のクイックパネルを開くためだけに使用します。クイックパネルは、ホームボタンの長押し、「TV の設定」アイコン、またはメニューの「デバイスの設定」から開きます。他のボタンは通常どおり動作し、無視されます。\n\n情報の収集、保存、共有は一切行いません。使用は任意で、ユーザー補助の設定からいつでもオフにできます。</string>
     <string name="home_key_consent_accept">同意して設定を開く</string>
     <string name="home_key_consent_decline">後で</string>
     <string name="cd_setup_pending">設定、未完了の手順あり</string>
@@ -181,4 +181,7 @@
     <string name="menu_device_settings">デバイスの設定</string>
     <string name="language_auto">自動</string>
     <string name="language_system_settings">システムの言語</string>
+    <string name="menu_corners">角丸</string>
+    <string name="corners_square">四角</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

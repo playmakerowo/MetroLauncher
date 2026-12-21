@@ -37,6 +37,8 @@ internal val OVERLAY_ROW_HEIGHT = 40.dp
 internal val OVERLAY_ROW_PADDING = 12.dp
 internal val OVERLAY_BUTTON_SIZE = 36.dp
 internal val OVERLAY_VALUE_WIDTH = 32.dp
+/** A value that is a word ("Cuadrados"): the widest that leaves room for the row's label. */
+internal val OVERLAY_WIDE_VALUE_WIDTH = 92.dp
 internal val OVERLAY_SWATCH_SIZE = 28.dp
 internal val OVERLAY_SWATCH_SPACING = 4.dp
 internal val OVERLAY_SELECTED_MARK_SIZE = 8.dp

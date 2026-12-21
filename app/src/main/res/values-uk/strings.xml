@@ -155,11 +155,11 @@
     <string name="setup_competing_adb">Немає кнопки Вимкнути? З комп\'ютера: %1$s</string>
     <string name="setup_all_done">Усе готово</string>
     <string name="home_service_label">Metro Launcher TV: кнопка «Додому»</string>
-    <string name="home_service_description">Визначає натискання кнопки «Додому» та відкриття головного екрана Google, щоб показати замість нього Metro Launcher TV. Також може відкривати швидку панель Google. Не зчитує екран, не зберігає й не передає дані.</string>
+    <string name="home_service_description">Визначає натискання кнопки «Додому» та відкриття вбудованого головного екрана телевізора, щоб показати замість нього Metro Launcher TV. Також може відкривати швидку панель Google. Не зчитує екран, не зберігає й не передає дані.</string>
     <string name="setup_home_key_title">Кнопка «Додому»</string>
     <string name="setup_home_key_text">На цьому ТВ пріоритет має інший головний екран. Увімкніть службу, щоб кнопка «Додому» відкривала цей лаунчер.</string>
     <string name="home_key_consent_title">Використовувати службу спеціальних можливостей?</string>
-    <string name="home_key_consent_text">Metro Launcher TV використовує AccessibilityService API системи Android, щоб визначати натискання кнопки «Додому» та відкриття головного екрана Google.\n\nЦе потрібно лише для відкриття цього лаунчера та швидкої панелі Google, яка відкривається довгим натисканням кнопки «Додому», значком «Налаштування ТВ» або пунктом «Налаштування пристрою» у меню. Інші кнопки працюють як завжди та ігноруються.\n\nНічого не збирається, не зберігається й не передається. Це необов\'язково, і службу можна будь-коли вимкнути в налаштуваннях спеціальних можливостей.</string>
+    <string name="home_key_consent_text">Metro Launcher TV використовує AccessibilityService API системи Android, щоб визначати натискання кнопки «Додому» та відкриття вбудованого головного екрана телевізора.\n\nЦе потрібно лише для відкриття цього лаунчера та швидкої панелі Google, яка відкривається довгим натисканням кнопки «Додому», значком «Налаштування ТВ» або пунктом «Налаштування пристрою» у меню. Інші кнопки працюють як завжди та ігноруються.\n\nНічого не збирається, не зберігається й не передається. Це необов\'язково, і службу можна будь-коли вимкнути в налаштуваннях спеціальних можливостей.</string>
     <string name="home_key_consent_accept">Погодитися й відкрити налаштування</string>
     <string name="home_key_consent_decline">Не зараз</string>
     <string name="cd_setup_pending">Налаштування, залишилися кроки</string>
@@ -187,4 +187,7 @@
     <string name="menu_device_settings">Налаштування пристрою</string>
     <string name="language_auto">Автоматично</string>
     <string name="language_system_settings">Мова системи</string>
+    <string name="menu_corners">Кути</string>
+    <string name="corners_square">Квадратні</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

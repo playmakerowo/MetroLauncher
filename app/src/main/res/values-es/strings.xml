@@ -183,11 +183,11 @@
     <string name="setup_competing_adb">¿No aparece Inhabilitar? Desde un computador: %1$s</string>
     <string name="setup_all_done">Todo listo</string>
     <string name="home_service_label">Metro Launcher TV: botón Inicio</string>
-    <string name="home_service_description">Detecta el botón Inicio, y cuándo se abre la pantalla de inicio de Google, para mostrar Metro Launcher TV en su lugar. También puede abrir el panel rápido de Google. No lee la pantalla ni guarda o comparte datos.</string>
+    <string name="home_service_description">Detecta el botón Inicio, y cuándo se abre la pantalla de inicio original de la TV, para mostrar Metro Launcher TV en su lugar. También puede abrir el panel rápido de Google. No lee la pantalla ni guarda o comparte datos.</string>
     <string name="setup_home_key_title">Botón Inicio</string>
     <string name="setup_home_key_text">Otra pantalla de inicio tiene prioridad en esta TV. Activa el servicio para que Inicio abra este launcher.</string>
     <string name="home_key_consent_title">¿Usar el servicio de accesibilidad?</string>
-    <string name="home_key_consent_text">Metro Launcher TV usa la API AccessibilityService de Android para detectar cuándo pulsas el botón Inicio y cuándo se abre la pantalla de inicio de Google.\n\nSolo se usa para abrir este launcher y el panel rápido de Google, que se abre al mantener pulsado Inicio, desde el icono Ajustes de la TV o desde \"Ajustes del dispositivo\" en el menú. Las demás teclas pasan sin cambios y se ignoran.\n\nNo se recopila, guarda ni comparte nada. Es opcional y puedes desactivarlo cuando quieras en los ajustes de accesibilidad.</string>
+    <string name="home_key_consent_text">Metro Launcher TV usa la API AccessibilityService de Android para detectar cuándo pulsas el botón Inicio y cuándo se abre la pantalla de inicio original de la TV.\n\nSolo se usa para abrir este launcher y el panel rápido de Google, que se abre al mantener pulsado Inicio, desde el icono Ajustes de la TV o desde \"Ajustes del dispositivo\" en el menú. Las demás teclas pasan sin cambios y se ignoran.\n\nNo se recopila, guarda ni comparte nada. Es opcional y puedes desactivarlo cuando quieras en los ajustes de accesibilidad.</string>
     <string name="home_key_consent_accept">Aceptar y abrir ajustes</string>
     <string name="home_key_consent_decline">Ahora no</string>
     <string name="cd_setup_pending">Configuración inicial, faltan pasos</string>
@@ -218,4 +218,7 @@
     <string name="language_auto">Automático</string>
     <string name="language_system_settings">Idioma del sistema</string>
     <string name="toast_language_settings_failed">No se pudieron abrir los ajustes de idioma</string>
+    <string name="menu_corners">Bordes</string>
+    <string name="corners_square">Cuadrados</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

@@ -109,6 +109,15 @@ class SettingsStore(context: Context) {
         update { it.copy(navigationSoundVolume = validSoundVolume(percent)) }
     }
 
+    /** Sets the corner rounding in dp, rounded to the step and kept inside the limits. */
+    fun setCornerRadiusDp(dp: Int) {
+        update { it.copy(cornerRadiusDp = validCornerRadiusDp(dp)) }
+    }
+
+    private fun validCornerRadiusDp(dp: Int): Int =
+        (Math.round(dp / CORNER_RADIUS_DP_STEP.toFloat()) * CORNER_RADIUS_DP_STEP)
+            .coerceIn(CORNER_RADIUS_DP_MIN, CORNER_RADIUS_DP_MAX)
+
     private fun validSoundChoice(choice: Int): Int =
         if (choice in 1..NAVIGATION_SOUND_COUNT) choice else DEFAULT_NAVIGATION_SOUND_CHOICE
 
@@ -147,6 +156,7 @@ class SettingsStore(context: Context) {
                 putBoolean(SETTINGS_KEY_NAVIGATION_SOUND, next.navigationSound)
                 putInt(SETTINGS_KEY_NAVIGATION_SOUND_CHOICE, next.navigationSoundChoice)
                 putInt(SETTINGS_KEY_NAVIGATION_SOUND_VOLUME, next.navigationSoundVolume)
+                putInt(SETTINGS_KEY_CORNER_RADIUS_DP, next.cornerRadiusDp)
             }
         }
     }
@@ -178,6 +188,9 @@ class SettingsStore(context: Context) {
             ),
             navigationSoundVolume = validSoundVolume(
                 prefs.getInt(SETTINGS_KEY_NAVIGATION_SOUND_VOLUME, defaults.navigationSoundVolume),
+            ),
+            cornerRadiusDp = validCornerRadiusDp(
+                prefs.getInt(SETTINGS_KEY_CORNER_RADIUS_DP, defaults.cornerRadiusDp),
             ),
         )
     }

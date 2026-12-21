@@ -149,11 +149,11 @@
     <string name="setup_competing_adb">사용 중지 버튼이 없나요? 컴퓨터에서: %1$s</string>
     <string name="setup_all_done">모두 완료</string>
     <string name="home_service_label">Metro Launcher TV: 홈 버튼</string>
-    <string name="home_service_description">홈 버튼과 Google 홈 화면이 열리는 것을 감지하여 대신 Metro Launcher TV를 표시합니다. Google 빠른 패널을 열 수도 있습니다. 화면을 읽지 않으며 데이터를 저장하거나 공유하지 않습니다.</string>
+    <string name="home_service_description">홈 버튼과 TV 기본 홈 화면이 열리는 것을 감지하여 대신 Metro Launcher TV를 표시합니다. Google 빠른 패널을 열 수도 있습니다. 화면을 읽지 않으며 데이터를 저장하거나 공유하지 않습니다.</string>
     <string name="setup_home_key_title">홈 버튼</string>
     <string name="setup_home_key_text">이 TV에서는 다른 홈 화면이 우선합니다. 홈 버튼으로 이 런처가 열리도록 서비스를 켜세요.</string>
     <string name="home_key_consent_title">접근성 서비스를 사용할까요?</string>
-    <string name="home_key_consent_text">Metro Launcher TV는 Android의 AccessibilityService API를 사용하여 홈 버튼을 누르는 것과 Google 홈 화면이 열리는 것을 감지합니다.\n\n이 런처와 Google 빠른 패널을 여는 데만 사용됩니다. 빠른 패널은 홈 버튼을 길게 누르거나 TV 설정 아이콘 또는 메뉴의 \"기기 설정\"에서 열 수 있습니다. 다른 버튼은 평소대로 작동하며 무시됩니다.\n\n어떤 정보도 수집, 저장 또는 공유하지 않습니다. 선택 사항이며 접근성 설정에서 언제든지 끌 수 있습니다.</string>
+    <string name="home_key_consent_text">Metro Launcher TV는 Android의 AccessibilityService API를 사용하여 홈 버튼을 누르는 것과 TV 기본 홈 화면이 열리는 것을 감지합니다.\n\n이 런처와 Google 빠른 패널을 여는 데만 사용됩니다. 빠른 패널은 홈 버튼을 길게 누르거나 TV 설정 아이콘 또는 메뉴의 \"기기 설정\"에서 열 수 있습니다. 다른 버튼은 평소대로 작동하며 무시됩니다.\n\n어떤 정보도 수집, 저장 또는 공유하지 않습니다. 선택 사항이며 접근성 설정에서 언제든지 끌 수 있습니다.</string>
     <string name="home_key_consent_accept">동의하고 설정 열기</string>
     <string name="home_key_consent_decline">나중에</string>
     <string name="cd_setup_pending">설정, 단계 남음</string>
@@ -181,4 +181,7 @@
     <string name="menu_device_settings">기기 설정</string>
     <string name="language_auto">자동</string>
     <string name="language_system_settings">시스템 언어</string>
+    <string name="menu_corners">모서리</string>
+    <string name="corners_square">사각형</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

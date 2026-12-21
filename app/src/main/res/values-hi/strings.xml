@@ -151,11 +151,11 @@
     <string name="setup_competing_adb">बंद करें बटन नहीं दिख रहा? कंप्यूटर से: %1$s</string>
     <string name="setup_all_done">सब तैयार है</string>
     <string name="home_service_label">Metro Launcher TV: होम बटन</string>
-    <string name="home_service_description">होम बटन और Google की होम स्क्रीन के खुलने का पता लगाता है, ताकि उसकी जगह Metro Launcher TV दिखे। यह Google का क्विक पैनल भी खोल सकता है। यह स्क्रीन नहीं पढ़ता और कोई डेटा सेव या शेयर नहीं करता।</string>
+    <string name="home_service_description">होम बटन और TV की मूल होम स्क्रीन के खुलने का पता लगाता है, ताकि उसकी जगह Metro Launcher TV दिखे। यह Google का क्विक पैनल भी खोल सकता है। यह स्क्रीन नहीं पढ़ता और कोई डेटा सेव या शेयर नहीं करता।</string>
     <string name="setup_home_key_title">होम बटन</string>
     <string name="setup_home_key_text">इस TV पर किसी दूसरी होम स्क्रीन को प्राथमिकता मिली है। सेवा चालू करें ताकि होम बटन यह लॉन्चर खोले।</string>
     <string name="home_key_consent_title">सुलभता सेवा का इस्तेमाल करें?</string>
-    <string name="home_key_consent_text">Metro Launcher TV, Android के AccessibilityService API का इस्तेमाल करता है, ताकि होम बटन दबाने और Google की होम स्क्रीन खुलने का पता चल सके।\n\nइसका इस्तेमाल सिर्फ़ यह लॉन्चर और Google का क्विक पैनल खोलने के लिए होता है। यह पैनल होम बटन को देर तक दबाने पर, TV सेटिंग्स आइकॉन से या मेनू में \"डिवाइस सेटिंग्स\" से खुलता है। बाकी बटन पहले की तरह काम करते हैं और उन्हें अनदेखा किया जाता है।\n\nकुछ भी इकट्ठा, सेव या शेयर नहीं किया जाता। यह वैकल्पिक है और आप इसे सुलभता सेटिंग्स में कभी भी बंद कर सकते हैं।</string>
+    <string name="home_key_consent_text">Metro Launcher TV, Android के AccessibilityService API का इस्तेमाल करता है, ताकि होम बटन दबाने और TV की मूल होम स्क्रीन खुलने का पता चल सके।\n\nइसका इस्तेमाल सिर्फ़ यह लॉन्चर और Google का क्विक पैनल खोलने के लिए होता है। यह पैनल होम बटन को देर तक दबाने पर, TV सेटिंग्स आइकॉन से या मेनू में \"डिवाइस सेटिंग्स\" से खुलता है। बाकी बटन पहले की तरह काम करते हैं और उन्हें अनदेखा किया जाता है।\n\nकुछ भी इकट्ठा, सेव या शेयर नहीं किया जाता। यह वैकल्पिक है और आप इसे सुलभता सेटिंग्स में कभी भी बंद कर सकते हैं।</string>
     <string name="home_key_consent_accept">सहमत हूं, सेटिंग्स खोलें</string>
     <string name="home_key_consent_decline">अभी नहीं</string>
     <string name="cd_setup_pending">सेटअप, कदम बाकी हैं</string>
@@ -183,4 +183,7 @@
     <string name="menu_device_settings">डिवाइस सेटिंग्स</string>
     <string name="language_auto">अपने-आप</string>
     <string name="language_system_settings">सिस्टम की भाषा</string>
+    <string name="menu_corners">कोने</string>
+    <string name="corners_square">वर्गाकार</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

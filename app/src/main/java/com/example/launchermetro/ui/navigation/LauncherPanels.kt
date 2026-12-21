@@ -76,6 +76,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import com.example.launchermetro.data.AppItem
 import com.example.launchermetro.data.CLOCK_CELLS_SMALL
+import com.example.launchermetro.data.CORNER_RADIUS_DP_STEP
 import com.example.launchermetro.data.CalendarEntry
 import com.example.launchermetro.data.ClockEntry
 import com.example.launchermetro.data.NAVIGATION_SOUND_COUNT
@@ -278,7 +279,7 @@ internal fun OverlayIconRow(
 
 /**
  * Settings dropdown under the gear. Rows: "Columnas" (− / + within the caller's range), "Fondo"
- * (opens [WallpaperPanel]), "Animaciones" (opens [AnimationsPanel]), "Reordenar", "Lista de apps",
+ * (opens [WallpaperPanel]), "Bordes" (− / +, corner radius of the home tiles), "Animaciones" (opens [AnimationsPanel]), "Reordenar", "Lista de apps",
  * "Tamaño de apps", "Secciones", "Bloques" (opens [BlocksPanel]), "Barra superior" (opens [TopBarPanel]) and
  * "Idioma" (opens [LanguagePanel]). The caller anchors it and closes or switches panels.
  */
@@ -286,6 +287,8 @@ internal fun OverlayIconRow(
 fun SideMenuPanel(
     cellsPerColumn: Int,
     onCellsPerColumnChange: (Int) -> Unit,
+    cornerRadiusDp: Int,
+    onCornerRadiusChange: (Int) -> Unit,
     onOpenWallpaper: () -> Unit,
     onOpenAnimations: () -> Unit,
     onReorder: () -> Unit,
@@ -306,6 +309,7 @@ fun SideMenuPanel(
         OverlayRow(stringResource(R.string.menu_device_settings), onOpenDeviceSettings, focusRequester = first)
         ColumnsRow(cellsPerColumn, onCellsPerColumnChange, columnsFocus)
         OverlayRow(stringResource(R.string.settings_wallpaper), onOpenWallpaper)
+        CornersRow(cornerRadiusDp, onCornerRadiusChange)
         OverlayRow(stringResource(R.string.settings_animations), onOpenAnimations)
         OverlayRow(stringResource(R.string.settings_sounds), onOpenSounds)
         OverlayRow(stringResource(R.string.settings_reorder), onReorder)
@@ -935,26 +939,57 @@ private fun AppToggleRow(
 
 @Composable
 private fun ColumnsRow(cells: Int, onChange: (Int) -> Unit, firstFocus: FocusRequester) {
+    StepperRow(
+        label = stringResource(R.string.settings_columns),
+        value = cells.toString(),
+        onMinus = { onChange(cells - 1) },
+        onPlus = { onChange(cells + 1) },
+        minusFocus = firstFocus,
+    )
+}
+
+/** Corner radius of the home tiles. The store keeps the value in range, so − and + do nothing at the ends. */
+@Composable
+private fun CornersRow(dp: Int, onChange: (Int) -> Unit) {
+    StepperRow(
+        label = stringResource(R.string.menu_corners),
+        value = if (dp == 0) stringResource(R.string.corners_square) else stringResource(R.string.corners_value, dp),
+        onMinus = { onChange(dp - CORNER_RADIUS_DP_STEP) },
+        onPlus = { onChange(dp + CORNER_RADIUS_DP_STEP) },
+        valueWidth = OVERLAY_WIDE_VALUE_WIDTH,
+    )
+}
+
+/** A label, then − value +. [valueWidth] is fixed, so the focused button does not move when the text changes. */
+@Composable
+private fun StepperRow(
+    label: String,
+    value: String,
+    onMinus: () -> Unit,
+    onPlus: () -> Unit,
+    minusFocus: FocusRequester? = null,
+    valueWidth: Dp = OVERLAY_VALUE_WIDTH,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().height(OVERLAY_ROW_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OverlayText(stringResource(R.string.settings_columns), modifier = Modifier.weight(1f).padding(horizontal = OVERLAY_ROW_PADDING))
+        OverlayText(label, modifier = Modifier.weight(1f).padding(start = OVERLAY_ROW_PADDING))
         OverlayItem(
-            onClick = { onChange(cells - 1) },
+            onClick = onMinus,
             modifier = Modifier.size(OVERLAY_BUTTON_SIZE),
-            focusRequester = firstFocus,
+            focusRequester = minusFocus,
             contentAlignment = Alignment.Center,
         ) {
             OverlayText("−", modifier = Modifier.align(Alignment.Center))
         }
         OverlayText(
-            text = cells.toString(),
-            modifier = Modifier.width(OVERLAY_VALUE_WIDTH),
+            text = value,
+            modifier = Modifier.width(valueWidth),
             textAlign = TextAlign.Center,
         )
         OverlayItem(
-            onClick = { onChange(cells + 1) },
+            onClick = onPlus,
             modifier = Modifier.size(OVERLAY_BUTTON_SIZE),
             contentAlignment = Alignment.Center,
         ) {

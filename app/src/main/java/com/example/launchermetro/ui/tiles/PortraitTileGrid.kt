@@ -45,6 +45,7 @@ import com.example.launchermetro.ui.navigation.OVERLAY_SCROLLBAR_MIN_THUMB
 import com.example.launchermetro.ui.navigation.OVERLAY_SCROLLBAR_THUMB_COLOR
 import com.example.launchermetro.ui.navigation.OVERLAY_SCROLLBAR_TRACK_COLOR
 import com.example.launchermetro.ui.navigation.OVERLAY_SCROLLBAR_WIDTH
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -55,6 +56,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import com.example.launchermetro.data.AppItem
 import com.example.launchermetro.data.CalendarEntry
@@ -167,6 +169,7 @@ fun PortraitTileGrid(
     cellsPerColumn: Int = DEFAULT_CELLS_PER_COLUMN,
     modifier: Modifier = Modifier,
     colors: TileColors = DefaultTileColors,
+    cornerRadiusDp: Int = 0,
 ) {
     val rows = cellsPerColumn.coerceIn(MIN_CELLS_PER_COLUMN, MAX_CELLS_PER_COLUMN)
     val listState = rememberLazyListState()
@@ -330,135 +333,137 @@ fun PortraitTileGrid(
     val edge = if (tileAnimations) rememberPortraitEdge(listState, memory) else null
     val blocked: (String) -> Boolean = remember(editing, edge) { { key -> editing || edge?.isHidden(key) == true } }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize().then(if (dragEnabled) Modifier.portraitDrag(drag) else Modifier)) {
-        val width = minOf(maxWidth, PORTRAIT_MAX_WIDTH)
-        val cell = (width - PORTRAIT_SIDE_MARGIN * 2 - TILE_GUTTER * (cols - 1)) / cols
-        val gridWidth = cell * cols + TILE_GUTTER * (cols - 1)
-        val sidePadding = ((maxWidth - gridWidth) / 2).coerceAtLeast(Dp.Hairline)
-        // Space under the navigation bar that the parent did not pad: the list draws behind it. Measured, so it follows
-        // what is really left of the inset. Invisible, only a measure.
-        Spacer(
-            Modifier
-                .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                .onSizeChanged { memory.bottomInset = it.height },
-        )
-        val density = LocalDensity.current
-        val metrics = remember(cell, sidePadding, density) {
-            with(density) {
-                val gutter = TILE_GUTTER.roundToPx()
-                PortraitMetrics(
-                    side = sidePadding.toPx(),
-                    cell = cell.roundToPx().toFloat(),
-                    pitch = (cell.roundToPx() + gutter).toFloat(),
-                    gutter = gutter.toFloat(),
-                    band = SECTION_TITLE_BAND.roundToPx().toFloat(),
-                    trailing = SectionTrailingGap.roundToPx().toFloat(),
-                )
-            }
-        }
-        SideEffect { drag.metrics = metrics }
-        // Built in the composition that lays out the new places, so no frame shows a tile in the wrong state.
-        val placed = if (edge != null) remember(edge, groups, metrics) { edge.place(groups, metrics) } else null
-        if (edge != null) LaunchedEffect(edge, placed) { edge.evaluate() }
-        // Slides to the new places while a tile is dragged. Nothing at all outside edit mode.
-        val slides = if (editing && moveAnimations) remember { PortraitSlides() } else null
-        val slideToken = if (slides != null) remember(slides, groups, metrics) { slides.update(portraitPositions(groups, metrics), metrics) } else null
-        if (slides != null) LaunchedEffect(slideToken) { if (slideToken != null) slides.run() }
-        val bringIntoView = remember(memory, density) {
-            BottomInsetBringIntoView(memory, with(density) { PORTRAIT_FOCUS_MARGIN.toPx() })
-        }
-        val content = remember(
-            cell, colors, requesters, report, weather, forecast, systemStats, onAppClick, onFolderClick, onLongPressSelect,
-            onFocused, onClockClick, onMoreAppsClick, onWeeklyWeatherClick, onSystemClick, onWallpapersClick,
-            networkProvider, recentsProvider, onNetworkClick, onRecentAppsClick, onSimpleClockClick, onCalendarClick,
-            guard, blocked, drag,
-        ) {
-            fun gate(key: String, action: () -> Unit): () -> Unit = if (!guard) action else ({ if (!blocked(key)) action() })
-            val appClick: (String) -> Unit = if (!guard) onAppClick else ({ packageName -> if (!blocked(packageName)) onAppClick(packageName) })
-            val folderClick: (String, Rect) -> Unit =
-                if (!guard) onFolderClick else ({ id, bounds -> if (!blocked(FOLDER_KEY_PREFIX + id)) onFolderClick(id, bounds) })
-            val recentsClick: (Rect) -> Unit =
-                if (!guard) onRecentAppsClick else ({ bounds -> if (!blocked(RecentAppsEntry.key)) onRecentAppsClick(bounds) })
-            // The finger that lifted a tile owns the touch: its long press is not a menu. Hidden tiles and edit mode take none.
-            val longPress: (String, Rect) -> Unit =
-                if (!guard) onLongPressSelect else ({ key, bounds -> if (!drag.ownsTouch && !blocked(key)) onLongPressSelect(key, bounds) })
-            GridContent(
-                cell = cell,
-                colors = colors,
-                requesters = requesters,
-                focusReport = report,
-                edge = null,
-                motions = null,
-                entrance = null,
-                weather = weather,
-                forecast = forecast,
-                systemStats = systemStats,
-                onAppClick = appClick,
-                onFolderClick = folderClick,
-                onLongPressSelect = longPress,
-                slotsFocusable = false,
-                onSlotSelect = NoPortraitSlotSelect,
-                onSlotFocused = NoPortraitSlotFocused,
-                onTileFocused = onFocused,
-                onClockClick = gate(ClockEntry.key, onClockClick),
-                onMoreAppsClick = gate(MoreAppsEntry.key, onMoreAppsClick),
-                onWeeklyWeatherClick = gate(WeeklyWeatherEntry.key, onWeeklyWeatherClick),
-                onSystemClick = gate(SystemEntry.key, onSystemClick),
-                onWallpapersClick = gate(WallpapersEntry.key, onWallpapersClick),
-                networkState = networkProvider,
-                recentApps = recentsProvider,
-                onNetworkClick = gate(NetworkEntry.key, onNetworkClick),
-                onRecentAppsClick = recentsClick,
-                onSimpleClockClick = gate(SimpleClockEntry.key, onSimpleClockClick),
-                onCalendarClick = gate(CalendarEntry.key, onCalendarClick),
+    CompositionLocalProvider(LocalTileCorner provides cornerRadiusDp.dp) {
+        BoxWithConstraints(modifier = modifier.fillMaxSize().then(if (dragEnabled) Modifier.portraitDrag(drag) else Modifier)) {
+            val width = minOf(maxWidth, PORTRAIT_MAX_WIDTH)
+            val cell = (width - PORTRAIT_SIDE_MARGIN * 2 - TILE_GUTTER * (cols - 1)) / cols
+            val gridWidth = cell * cols + TILE_GUTTER * (cols - 1)
+            val sidePadding = ((maxWidth - gridWidth) / 2).coerceAtLeast(Dp.Hairline)
+            // Space under the navigation bar that the parent did not pad: the list draws behind it. Measured, so it follows
+            // what is really left of the inset. Invisible, only a measure.
+            Spacer(
+                Modifier
+                    .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                    .onSizeChanged { memory.bottomInset = it.height },
             )
-        }
-        val padding = remember(sidePadding) {
-            PaddingValues(
-                start = sidePadding,
-                end = sidePadding,
-                top = PORTRAIT_VERTICAL_PADDING,
-                bottom = PORTRAIT_VERTICAL_PADDING,
-            )
-        }
-        CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoView) {
-        // Where each group starts in the whole list, from the known heights: the bar does not depend on what is composed.
-        val extent = remember(groups, metrics, density) { portraitScrollExtent(groups, metrics, density) }
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().portraitScrollBar(listState, memory, extent),
-            state = listState,
-            contentPadding = padding,
-            verticalArrangement = GRID_ROW_ARRANGEMENT,
-        ) {
-            itemsIndexed(
-                items = groups,
-                key = { _, group -> group.key },
-                contentType = { _, _ -> PORTRAIT_GROUP_CONTENT_TYPE },
-            ) { _, group ->
-                // True only while the group is in the visible items; cache-window groups read false.
-                val visible by remember(listState, group.key) {
-                    derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == group.key } }
-                }
-                CompositionLocalProvider(LocalTileVisible provides visible) {
-                    PortraitGroupItem(
-                        group = group,
-                        cell = cell,
-                        columns = cols,
-                        backgrounds = backgrounds,
-                        grid = content,
-                        hiddenKey = drag.tile?.key,
-                        edge = edge,
-                        slides = slides,
+            val density = LocalDensity.current
+            val metrics = remember(cell, sidePadding, density) {
+                with(density) {
+                    val gutter = TILE_GUTTER.roundToPx()
+                    PortraitMetrics(
+                        side = sidePadding.toPx(),
+                        cell = cell.roundToPx().toFloat(),
+                        pitch = (cell.roundToPx() + gutter).toFloat(),
+                        gutter = gutter.toFloat(),
+                        band = SECTION_TITLE_BAND.roundToPx().toFloat(),
+                        trailing = SectionTrailingGap.roundToPx().toFloat(),
                     )
                 }
             }
-            // Clears the navigation bar when the parent does not pad it; zero when it already does.
-            item(key = "portraitBottom", contentType = "portraitBottom") {
-                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            SideEffect { drag.metrics = metrics }
+            // Built in the composition that lays out the new places, so no frame shows a tile in the wrong state.
+            val placed = if (edge != null) remember(edge, groups, metrics) { edge.place(groups, metrics) } else null
+            if (edge != null) LaunchedEffect(edge, placed) { edge.evaluate() }
+            // Slides to the new places while a tile is dragged. Nothing at all outside edit mode.
+            val slides = if (editing && moveAnimations) remember { PortraitSlides() } else null
+            val slideToken = if (slides != null) remember(slides, groups, metrics) { slides.update(portraitPositions(groups, metrics), metrics) } else null
+            if (slides != null) LaunchedEffect(slideToken) { if (slideToken != null) slides.run() }
+            val bringIntoView = remember(memory, density) {
+                BottomInsetBringIntoView(memory, with(density) { PORTRAIT_FOCUS_MARGIN.toPx() })
             }
+            val content = remember(
+                cell, colors, requesters, report, weather, forecast, systemStats, onAppClick, onFolderClick, onLongPressSelect,
+                onFocused, onClockClick, onMoreAppsClick, onWeeklyWeatherClick, onSystemClick, onWallpapersClick,
+                networkProvider, recentsProvider, onNetworkClick, onRecentAppsClick, onSimpleClockClick, onCalendarClick,
+                guard, blocked, drag,
+            ) {
+                fun gate(key: String, action: () -> Unit): () -> Unit = if (!guard) action else ({ if (!blocked(key)) action() })
+                val appClick: (String) -> Unit = if (!guard) onAppClick else ({ packageName -> if (!blocked(packageName)) onAppClick(packageName) })
+                val folderClick: (String, Rect) -> Unit =
+                    if (!guard) onFolderClick else ({ id, bounds -> if (!blocked(FOLDER_KEY_PREFIX + id)) onFolderClick(id, bounds) })
+                val recentsClick: (Rect) -> Unit =
+                    if (!guard) onRecentAppsClick else ({ bounds -> if (!blocked(RecentAppsEntry.key)) onRecentAppsClick(bounds) })
+                // The finger that lifted a tile owns the touch: its long press is not a menu. Hidden tiles and edit mode take none.
+                val longPress: (String, Rect) -> Unit =
+                    if (!guard) onLongPressSelect else ({ key, bounds -> if (!drag.ownsTouch && !blocked(key)) onLongPressSelect(key, bounds) })
+                GridContent(
+                    cell = cell,
+                    colors = colors,
+                    requesters = requesters,
+                    focusReport = report,
+                    edge = null,
+                    motions = null,
+                    entrance = null,
+                    weather = weather,
+                    forecast = forecast,
+                    systemStats = systemStats,
+                    onAppClick = appClick,
+                    onFolderClick = folderClick,
+                    onLongPressSelect = longPress,
+                    slotsFocusable = false,
+                    onSlotSelect = NoPortraitSlotSelect,
+                    onSlotFocused = NoPortraitSlotFocused,
+                    onTileFocused = onFocused,
+                    onClockClick = gate(ClockEntry.key, onClockClick),
+                    onMoreAppsClick = gate(MoreAppsEntry.key, onMoreAppsClick),
+                    onWeeklyWeatherClick = gate(WeeklyWeatherEntry.key, onWeeklyWeatherClick),
+                    onSystemClick = gate(SystemEntry.key, onSystemClick),
+                    onWallpapersClick = gate(WallpapersEntry.key, onWallpapersClick),
+                    networkState = networkProvider,
+                    recentApps = recentsProvider,
+                    onNetworkClick = gate(NetworkEntry.key, onNetworkClick),
+                    onRecentAppsClick = recentsClick,
+                    onSimpleClockClick = gate(SimpleClockEntry.key, onSimpleClockClick),
+                    onCalendarClick = gate(CalendarEntry.key, onCalendarClick),
+                )
+            }
+            val padding = remember(sidePadding) {
+                PaddingValues(
+                    start = sidePadding,
+                    end = sidePadding,
+                    top = PORTRAIT_VERTICAL_PADDING,
+                    bottom = PORTRAIT_VERTICAL_PADDING,
+                )
+            }
+            CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoView) {
+            // Where each group starts in the whole list, from the known heights: the bar does not depend on what is composed.
+            val extent = remember(groups, metrics, density) { portraitScrollExtent(groups, metrics, density) }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().portraitScrollBar(listState, memory, extent),
+                state = listState,
+                contentPadding = padding,
+                verticalArrangement = GRID_ROW_ARRANGEMENT,
+            ) {
+                itemsIndexed(
+                    items = groups,
+                    key = { _, group -> group.key },
+                    contentType = { _, _ -> PORTRAIT_GROUP_CONTENT_TYPE },
+                ) { _, group ->
+                    // True only while the group is in the visible items; cache-window groups read false.
+                    val visible by remember(listState, group.key) {
+                        derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == group.key } }
+                    }
+                    CompositionLocalProvider(LocalTileVisible provides visible) {
+                        PortraitGroupItem(
+                            group = group,
+                            cell = cell,
+                            columns = cols,
+                            backgrounds = backgrounds,
+                            grid = content,
+                            hiddenKey = drag.tile?.key,
+                            edge = edge,
+                            slides = slides,
+                        )
+                    }
+                }
+                // Clears the navigation bar when the parent does not pad it; zero when it already does.
+                item(key = "portraitBottom", contentType = "portraitBottom") {
+                    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                }
+            }
+            }
+            PortraitDraggedLayer(drag, content) { key -> backgrounds[key] ?: TILE_ACCENT_CYCLE.first() }
         }
-        }
-        PortraitDraggedLayer(drag, content) { key -> backgrounds[key] ?: TILE_ACCENT_CYCLE.first() }
     }
 }
 
@@ -602,7 +607,8 @@ private fun PortraitGroupItem(
     val slotReveals = remember(group, edge) {
         if (group.slots.isEmpty()) emptyList() else group.slots.map { edge?.revealOf(slotKey(group.sectionId, it.column, it.row)) }
     }
-    val slotLook = if (group.slots.isEmpty()) Modifier else Modifier.portraitSlots(group, cell, title != null, slotReveals)
+    val corner = LocalTileCorner.current
+    val slotLook = if (group.slots.isEmpty()) Modifier else Modifier.portraitSlots(group, cell, title != null, slotReveals, corner)
     Layout(
         modifier = slotLook,
         content = {
@@ -657,12 +663,19 @@ private fun PortraitGroupItem(
  * translucent square with a thin outline inside it. [reveals] has the bottom-edge state of each slot: it fades and shrinks like a
  * tile. It is read in the draw phase only. Nothing else is drawn, and slots take no focus and no taps.
  */
-private fun Modifier.portraitSlots(group: PortraitGroup, cell: Dp, titled: Boolean, reveals: List<TileReveal?>): Modifier = drawBehind {
+private fun Modifier.portraitSlots(
+    group: PortraitGroup,
+    cell: Dp,
+    titled: Boolean,
+    reveals: List<TileReveal?>,
+    corner: Dp,
+): Modifier = drawBehind {
     val edge = cell.roundToPx()
     val pitch = edge + TILE_GUTTER.roundToPx()
     val band = if (titled) SECTION_TITLE_BAND.roundToPx() else 0
     val line = MOVE_SLOT_OUTLINE_WIDTH.toPx()
     val stroke = Stroke(width = line)
+    val radius = corner.toPx()
     group.slots.forEachIndexed { index, slot ->
         val amount = reveals.getOrNull(index)?.amount?.floatValue ?: 1f
         if (amount <= 0f) return@forEachIndexed
@@ -670,18 +683,23 @@ private fun Modifier.portraitSlots(group: PortraitGroup, cell: Dp, titled: Boole
         val size = edge * scale
         val left = slot.column * pitch + (edge - size) / 2f
         val top = band + (slot.row - group.firstRow) * pitch + (edge - size) / 2f
-        drawRect(
+        // Square at radius 0: a round rect with no radius is a rect.
+        drawRoundRect(
             MOVE_SLOT_FILL.copy(alpha = MOVE_SLOT_FILL.alpha * amount),
             topLeft = Offset(left, top),
             size = Size(size, size),
+            cornerRadius = CornerRadius(radius * scale),
         )
         // A stroke is centered on its path, so the rect is inset by half of it to stay inside the cell.
-        drawRect(
-            MOVE_SLOT_OUTLINE.copy(alpha = MOVE_SLOT_OUTLINE.alpha * amount),
-            topLeft = Offset(left + line / 2f, top + line / 2f),
-            size = Size(size - line, size - line),
-            style = stroke,
-        )
+        val outline = MOVE_SLOT_OUTLINE.copy(alpha = MOVE_SLOT_OUTLINE.alpha * amount)
+        val topLeft = Offset(left + line / 2f, top + line / 2f)
+        val inside = Size(size - line, size - line)
+        val rounded = (radius * scale - line / 2f).coerceAtLeast(0f)
+        if (rounded > 0f) {
+            drawRoundRect(outline, topLeft = topLeft, size = inside, cornerRadius = CornerRadius(rounded), style = stroke)
+        } else {
+            drawRect(outline, topLeft = topLeft, size = inside, style = stroke)
+        }
     }
 }
 

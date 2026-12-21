@@ -153,11 +153,11 @@
     <string name="setup_competing_adb">Não aparece Desativar? Em um computador: %1$s</string>
     <string name="setup_all_done">Tudo pronto</string>
     <string name="home_service_label">Metro Launcher TV: botão Início</string>
-    <string name="home_service_description">Detecta o botão Início, e quando a tela inicial do Google abre, para mostrar o Metro Launcher TV no lugar. Também pode abrir o painel rápido do Google. Não lê a tela nem armazena ou compartilha dados.</string>
+    <string name="home_service_description">Detecta o botão Início, e quando a tela inicial original da TV abre, para mostrar o Metro Launcher TV no lugar. Também pode abrir o painel rápido do Google. Não lê a tela nem armazena ou compartilha dados.</string>
     <string name="setup_home_key_title">Botão Início</string>
     <string name="setup_home_key_text">Outra tela inicial tem prioridade nesta TV. Ative o serviço para que o botão Início abra este launcher.</string>
     <string name="home_key_consent_title">Usar o serviço de acessibilidade?</string>
-    <string name="home_key_consent_text">O Metro Launcher TV usa a API AccessibilityService do Android para detectar quando você pressiona o botão Início e quando a tela inicial do Google abre.\n\nEla é usada somente para abrir este launcher e o painel rápido do Google, que abre ao manter o botão Início pressionado, pelo ícone Ajustes da TV ou por \"Ajustes do dispositivo\" no menu. As outras teclas passam sem alteração e são ignoradas.\n\nNada é coletado, armazenado ou compartilhado. É opcional, e você pode desativar quando quiser nas configurações de acessibilidade.</string>
+    <string name="home_key_consent_text">O Metro Launcher TV usa a API AccessibilityService do Android para detectar quando você pressiona o botão Início e quando a tela inicial original da TV abre.\n\nEla é usada somente para abrir este launcher e o painel rápido do Google, que abre ao manter o botão Início pressionado, pelo ícone Ajustes da TV ou por \"Ajustes do dispositivo\" no menu. As outras teclas passam sem alteração e são ignoradas.\n\nNada é coletado, armazenado ou compartilhado. É opcional, e você pode desativar quando quiser nas configurações de acessibilidade.</string>
     <string name="home_key_consent_accept">Concordar e abrir configurações</string>
     <string name="home_key_consent_decline">Agora não</string>
     <string name="cd_setup_pending">Configuração inicial, passos pendentes</string>
@@ -185,4 +185,7 @@
     <string name="menu_device_settings">Ajustes do dispositivo</string>
     <string name="language_auto">Automático</string>
     <string name="language_system_settings">Idioma do sistema</string>
+    <string name="menu_corners">Cantos</string>
+    <string name="corners_square">Quadrados</string>
+    <string name="corners_value">%1$d dp</string>
 </resources>

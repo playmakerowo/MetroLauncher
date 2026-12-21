@@ -11,8 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -151,12 +153,13 @@ internal fun TileGroupItem(
         }
     }
     // Only in move mode: one draw for the whole group, behind its tiles, in a layer of its own that slides.
-    val slots = remember(group, cell, sectionSlide) {
+    val corner = LocalTileCorner.current
+    val slots = remember(group, cell, sectionSlide, corner) {
         if (group.columns.none { it.slotRows != 0 }) {
             null
         } else {
             val layer = if (sectionSlide == null) Modifier else Modifier.graphicsLayer { translationX = sectionSlide().x }
-            layer.moveSlots(group.columns, cell)
+            layer.moveSlots(group.columns, cell, corner)
         }
     }
     val backdrop: (@Composable () -> Unit)? = remember(slots) { slots?.let { layer -> { Box(layer) } } }
@@ -249,13 +252,16 @@ private fun TileCells(
 }
 
 /**
- * Free cells of a group in move mode (see [TileColumn.slotRows]): flat translucent squares with a thin outline. All
+ * Free cells of a group in move mode (see [TileColumn.slotRows]): flat translucent squares, with the corners of the tiles, and a thin outline. All
  * of them are one fill and one outline path, built when the layout changes and not on every draw.
  */
-private fun Modifier.moveSlots(columns: List<TileColumn>, cell: Dp): Modifier = drawWithCache {
+private fun Modifier.moveSlots(columns: List<TileColumn>, cell: Dp, corner: Dp): Modifier = drawWithCache {
     val edge = cell.roundToPx()
     val pitch = edge + TILE_GUTTER.roundToPx()
     val line = MOVE_SLOT_OUTLINE_WIDTH.toPx()
+    val radius = corner.toPx()
+    val fillCorner = CornerRadius(radius)
+    val outlineCorner = CornerRadius((radius - line / 2f).coerceAtLeast(0f))
     val fill = Path()
     val outline = Path()
     columns.forEachIndexed { index, column ->
@@ -264,9 +270,10 @@ private fun Modifier.moveSlots(columns: List<TileColumn>, cell: Dp): Modifier = 
             val left = (index * pitch).toFloat()
             val top = (row * pitch).toFloat()
             val slot = Rect(left, top, left + edge, top + edge)
-            fill.addRect(slot)
+            if (radius > 0f) fill.addRoundRect(RoundRect(slot, fillCorner)) else fill.addRect(slot)
             // A stroke is centered on its path, so the path is inset by half of it to stay inside the cell.
-            outline.addRect(slot.deflate(line / 2f))
+            val inside = slot.deflate(line / 2f)
+            if (radius > 0f) outline.addRoundRect(RoundRect(inside, outlineCorner)) else outline.addRect(inside)
         }
     }
     val stroke = Stroke(width = line)
