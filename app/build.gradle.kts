@@ -13,8 +13,8 @@ android {
         applicationId = "com.metroLauncher"
         minSdk = 24
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.1.2"
+        versionCode = 6
+        versionName = "1.1.3"
     }
 
     // "full" = sideload APK (VPN switch on); "play" = Google Play AAB (VPN switch off).

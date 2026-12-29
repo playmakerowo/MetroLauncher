@@ -38,6 +38,12 @@ private const val START_THROTTLE_MS = 1_000L
  */
 private const val INTERNAL_NAVIGATION_MS = 60_000L
 
+/** After ACTION_SCREEN_ON, the next watched home within this time starts ours even if an inner-screen mark is set. */
+private const val WAKE_WINDOW_MS = 15_000L
+
+/** Class-name part of the launcher's boot/wake dispatch screens (`...coreservices.bootmode.DispatchActivity`). */
+private const val BOOT_SCREEN_MARKER = ".bootmode."
+
 /**
  * Keeps HOME on this launcher while Google's launcher stays enabled for its quick panel. Needs the user to turn it
  * on once in the accessibility settings. It reads no window content and stores and logs no keys: only HOME is
@@ -67,6 +73,10 @@ class HomeKeyService : AccessibilityService() {
     // Package and time of the last non-home screen of a watched launcher, until its home or HOME replaces it.
     private var innerScreenPackage: String? = null
     private var innerScreenAt = 0L
+
+    // Short window after the screen turns on (elapsedRealtime), in which the next watched home starts ours.
+    private var wakeUntil = 0L
+    private var screenReceiver: BroadcastReceiver? = null
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode != KeyEvent.KEYCODE_HOME) return false
@@ -109,15 +119,20 @@ class HomeKeyService : AccessibilityService() {
         val homes = watched[pkg] ?: return
         if (name !in homes) {
             // Only the launcher's own classes: a framework view class (dialog, popup) is not a screen.
-            if (name.startsWith("$pkg.")) {
+            // Its boot/wake dispatch screens are not navigation: the home that follows them must be reacted to.
+            if (name.startsWith("$pkg.") && !name.contains(BOOT_SCREEN_MARKER)) {
                 innerScreenPackage = pkg
                 innerScreenAt = SystemClock.elapsedRealtime()
             }
             return
         }
+        val now = SystemClock.elapsedRealtime()
+        // Right after the screen turned on, the home that appears is the wake/boot one, whatever the mark says.
+        val waking = wakeUntil != 0L && now < wakeUntil
+        wakeUntil = 0L
         // Opened from the launcher's own screens, not by HOME: starting ours would close its profile chooser. The mark
         // stays, as that home may report its window more than once.
-        if (pkg == innerScreenPackage && SystemClock.elapsedRealtime() - innerScreenAt < INTERNAL_NAVIGATION_MS) return
+        if (!waking && pkg == innerScreenPackage && now - innerScreenAt < INTERNAL_NAVIGATION_MS) return
         innerScreenPackage = null
         if (reactionsBlocked) return
         if (startLauncher()) noteReaction()
@@ -132,6 +147,37 @@ class HomeKeyService : AccessibilityService() {
         connectedService = this
         refreshWatched()
         registerPackageReceiver()
+        registerScreenReceiver()
+    }
+
+    private fun registerScreenReceiver() {
+        if (screenReceiver != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                innerScreenPackage = null
+                wakeUntil = SystemClock.elapsedRealtime() + WAKE_WINDOW_MS
+            }
+        }
+        try {
+            val filter = IntentFilter(Intent.ACTION_SCREEN_ON)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+            } else {
+                registerReceiver(receiver, filter)
+            }
+            screenReceiver = receiver
+        } catch (_: RuntimeException) {
+            // Without it only the boot screens' fix applies.
+        }
+    }
+
+    private fun unregisterScreenReceiver() {
+        val receiver = screenReceiver ?: return
+        screenReceiver = null
+        try {
+            unregisterReceiver(receiver)
+        } catch (_: IllegalArgumentException) {
+        }
     }
 
     /** Another launcher coming back 3 times within 10 s of our starts is a fight: stop reacting until the next HOME key. */
@@ -195,6 +241,7 @@ class HomeKeyService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         if (connectedService === this) connectedService = null
         unregisterPackageReceiver()
+        unregisterScreenReceiver()
         resetPress()
         return super.onUnbind(intent)
     }
@@ -202,6 +249,7 @@ class HomeKeyService : AccessibilityService() {
     override fun onDestroy() {
         if (connectedService === this) connectedService = null
         unregisterPackageReceiver()
+        unregisterScreenReceiver()
         resetPress()
         super.onDestroy()
     }
